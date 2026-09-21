@@ -1,0 +1,21 @@
+# Confirmed-fraud closed cases (closed before the cutoff) with at least min_txns transactions, with the transactions
+# and devices behind them, so the caller can match a pattern signature (structuring, card testing, device ring)
+# against the bank's history. Cases = case attributes; @@txns / @@devices = one row per transaction / device use.
+CREATE OR REPLACE QUERY case_signatures(DATETIME cutoff, INT min_txns) FOR GRAPH FraudGraph SYNTAX v2 {
+  TYPEDEF TUPLE<STRING case_id, STRING txn_id, DATETIME ts, DOUBLE amount, STRING channel, STRING product_cd> CaseTxn;
+  TYPEDEF TUPLE<STRING case_id, STRING txn_id, STRING profile, STRING proxy_type> CaseDev;
+  ListAccum<CaseTxn> @@txns;
+  ListAccum<CaseDev> @@devices;
+  SetAccum<STRING> @cases;
+
+  Cases = SELECT cc FROM ClosedCase:cc
+          WHERE cc.outcome == "confirmed_fraud" AND cc.closed_at < cutoff AND cc.n_txns >= min_txns;
+  T = SELECT t FROM Cases:cc -(INVOLVES)- Transaction:t
+      ACCUM t.@cases += cc.case_id,
+            @@txns += CaseTxn(cc.case_id, t.txn_id, t.ts, t.amount, t.channel, t.product_cd);
+  D = SELECT d FROM T:t -(FROM_DEVICE:e)- DeviceProfile:d
+      ACCUM FOREACH c IN t.@cases DO @@devices += CaseDev(c, t.txn_id, d.profile, e.proxy_type) END;
+  PRINT Cases[Cases.case_id AS case_id, Cases.pattern AS pattern, Cases.card_id AS card_id,
+              Cases.opened_at AS opened_at, Cases.exposure_usd AS exposure_usd, Cases.analyst_notes AS notes];
+  PRINT @@txns AS txns, @@devices AS devices;
+}

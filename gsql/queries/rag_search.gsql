@@ -1,0 +1,11 @@
+# GraphRAG retrieval: nearest DocChunks to a query embedding (cosine), optionally restricted to doc types
+# ("policy", "pattern", "regulatory", "case_note"). Returns the chunks and their distances.
+CREATE OR REPLACE QUERY rag_search(LIST<float> query_vector, INT k, SET<STRING> doc_types)
+FOR GRAPH FraudGraph SYNTAX v3 {
+  MapAccum<VERTEX, FLOAT> @@distances;
+  all_docs = {DocChunk.*};
+  cand = SELECT d FROM all_docs:d WHERE doc_types.size() == 0 OR d.doc_type IN doc_types;
+  hits = vectorSearch({DocChunk.emb}, query_vector, k, {candidate_set: cand, distance_map: @@distances});
+  PRINT hits;
+  PRINT @@distances AS distances;
+}

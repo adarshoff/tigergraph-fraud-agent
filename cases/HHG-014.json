@@ -1,0 +1,269 @@
+{
+  "case_id": "HHG-014",
+  "case": {
+    "status": "escalated",
+    "verdict": "fraud",
+    "fraud_probability": 0.953,
+    "pattern": "undocumented",
+    "pattern_description": "Device ring: one device profile (SM-G935F Build/NRD90M | Android 7.0 | chrome 62.0 for android | 1920x1080) was used behind an anonymous proxy by 20 cards of 20 customers between 2016-11-14 and 2016-11-22, $3,778.14 in total, marked New every time. It fits no single-card pattern: one actor is spending across many cardholders. Found by following the flagged transaction's device to every card that used it, corroborated by connected components over anonymous-proxy card-device links. The same signature appears in confirmed closed cases CC-2649, CC-2985.",
+    "affected_txn_ids": [
+      "3460634",
+      "3478561"
+    ],
+    "first_suspicious_txn_id": "3460634",
+    "connected_card_ids": [
+      "C01289-K1",
+      "C01996-K2",
+      "C02910-K1",
+      "C02975-K1",
+      "C03676-K2",
+      "C04108-K2",
+      "C04274-K1",
+      "C05448-K2",
+      "C06710-K1",
+      "C08168-K1",
+      "C09049-K1",
+      "C09906-K1",
+      "C09975-K1",
+      "C10193-K2",
+      "C10326-K1",
+      "C11082-K1",
+      "C11670-K2",
+      "C12796-K1",
+      "C13291-K1"
+    ],
+    "connected_device_profiles": [
+      "SM-G935F Build/NRD90M | Android 7.0 | chrome 62.0 for android | 1920x1080"
+    ],
+    "exposure_usd": 187.33,
+    "evidence": [
+      {
+        "claim": "Device profile 'SM-G935F Build/NRD90M | Android 7.0 | chrome 62.0 for android | 1920x1080' was used by 20 cards of 20 customers (26 transactions, $3,778.14) between 2016-11-14 and 2016-11-22; 100% behind an anonymous proxy, 100% marked New; 0 cards used it in the 30 days before",
+        "source": "graph",
+        "ref": "query:device_ring(txn=3478561, window_days=14)",
+        "entity_ids": [
+          "C01289-K1",
+          "C01996-K2",
+          "C02910-K1",
+          "C02975-K1",
+          "C03676-K2",
+          "C04108-K2",
+          "C04274-K1",
+          "C05448-K2",
+          "C06710-K1",
+          "C08168-K1",
+          "C09049-K1",
+          "C09906-K1",
+          "C09975-K1",
+          "C10193-K2",
+          "C10326-K1",
+          "C11082-K1",
+          "C11670-K2",
+          "C12796-K1",
+          "C13291-K1",
+          "C13487-K1"
+        ]
+      },
+      {
+        "claim": "WCC over card-device links puts C13487-K1 in a component of 27 cards and 7 device profiles (44 anonymous-proxy uses)",
+        "source": "graph",
+        "ref": "algorithm:GDBMS_ALGO.community.wcc(USED_DEVICE)",
+        "entity_ids": [
+          "C01289-K1",
+          "C01996-K2",
+          "C02910-K1",
+          "C02975-K1",
+          "C03218-K2",
+          "C03676-K2",
+          "C04108-K2",
+          "C04125-K2",
+          "C04274-K1",
+          "C05448-K2",
+          "C06224-K2",
+          "C06710-K1",
+          "C08168-K1",
+          "C08376-K1",
+          "C09049-K1",
+          "C09206-K2",
+          "C09906-K1",
+          "C09975-K1",
+          "C10193-K2",
+          "C10326-K1",
+          "C11082-K1",
+          "C11670-K2",
+          "C12166-K2",
+          "C12598-K2",
+          "C12796-K1"
+        ]
+      },
+      {
+        "claim": "Before the flagged transaction C13487-K1 had 71 transactions: 1.4% with product C, 40.8% in the amount band of $74.96, 50.7% in region 191.0",
+        "source": "graph",
+        "ref": "query:card_profile(card=C13487-K1)",
+        "entity_ids": [
+          "C13487-K1"
+        ]
+      },
+      {
+        "claim": "Flagged transaction came from 'SM-G935F Build/NRD90M | Android 7.0 | chrome 62.0 for android | 1920x1080', identity status New, proxy IP_PROXY:ANONYMOUS; that profile was used 1 times on C13487-K1 before",
+        "source": "graph",
+        "ref": "query:card_profile(card=C13487-K1)",
+        "entity_ids": [
+          "3478561"
+        ]
+      },
+      {
+        "claim": "Closed cases before 2016-11-22: 0 on this card, 0 naming it as connected, 0 on other cards of C13487, 4 involving the same device profile",
+        "source": "graph",
+        "ref": "query:similar_cases(txn=3478561)",
+        "entity_ids": [
+          "CC-3035",
+          "CC-2985",
+          "CC-2971",
+          "CC-2649"
+        ]
+      },
+      {
+        "claim": "2 confirmed closed cases have the same ring signature in their transactions: CC-2649, CC-2985 (recorded as undocumented)",
+        "source": "graph",
+        "ref": "query:case_signatures(min_txns=3)",
+        "entity_ids": [
+          "CC-2649",
+          "CC-2985"
+        ]
+      },
+      {
+        "claim": "Episode of 2 transactions on C13487-K1 from 2016-11-15 20:30:00, total $187.33 (reasons: ['detector', 'flagged', 'ring_device'])",
+        "source": "graph",
+        "ref": "query:episode(txn=3478561, hours=48, min_prob=0.3)",
+        "entity_ids": [
+          "3460634",
+          "3478561"
+        ]
+      },
+      {
+        "claim": "The shared device profile linking many cards triggers the R6 shared\u2011origin rule.",
+        "source": "document",
+        "ref": "rag:policy:R6",
+        "entity_ids": []
+      },
+      {
+        "claim": "The pattern does not fit known categories, invoking the undocumented\u2011pattern policy R9.",
+        "source": "document",
+        "ref": "rag:policy:R9",
+        "entity_ids": []
+      },
+      {
+        "claim": "Similar fraud cases (CC-2649, CC-2985) were confirmed using the same SM-G935F device profile.",
+        "source": "document",
+        "ref": "rag:case:CC-2649",
+        "entity_ids": []
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-2649",
+      "CC-2985",
+      "CC-3035",
+      "CC-2971"
+    ],
+    "summary": "Transaction 3478561 on card C13487-K1 ($74.96, online, product C on 2016-11-22) is classified as fraud with 0.95 probability. The purchase originated from device profile SM-G935F Build/NRD90M, a new Android device behind an anonymous proxy that was used by 20 other cards in the same period, creating a shared\u2011origin ring. No prior similar activity exists on this card, and the episode of two transactions totals $187.33. Because the activity matches an undocumented coordinated pattern across multiple customers, the card is blocked, a case is auto\u2011created, a report is filed, connected cards are monitored, and the matter is escalated to an analyst.",
+    "written_to_graph": true,
+    "graph_case_id": "CASE-2016-014"
+  },
+  "evidence_requests": [],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R6/R9 and bank precedent (CC-2649 and every confirmed-fraud case blocked the card): exposure $187.33 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: fraud probability above 0.30; case written to the graph"
+      },
+      {
+        "action": "FILE_REPORT",
+        "route": "L2",
+        "reason": "3a: fraud and activity connects to a shared device profile used by other cards (R6); coordinated or undocumented pattern (R9)"
+      },
+      {
+        "action": "MONITOR_CONNECTED_CARDS",
+        "route": "auto",
+        "reason": "R6: device profile shared by 20 cards; monitor the other 19"
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R9: coordinated abuse across customers that fits no known pattern"
+      }
+    ],
+    "final": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R6/R9 and bank precedent (CC-2649 and every confirmed-fraud case blocked the card): exposure $187.33 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: fraud probability above 0.30; case written to the graph"
+      },
+      {
+        "action": "FILE_REPORT",
+        "route": "L2",
+        "reason": "3a: fraud and activity connects to a shared device profile used by other cards (R6); coordinated or undocumented pattern (R9)"
+      },
+      {
+        "action": "MONITOR_CONNECTED_CARDS",
+        "route": "auto",
+        "reason": "R6: device profile shared by 20 cards; monitor the other 19"
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R9: coordinated abuse across customers that fits no known pattern"
+      }
+    ],
+    "what_changed": "nothing"
+  },
+  "sar": {
+    "file": true,
+    "reason": "3a: fraud and activity connects to a shared device profile used by other cards (R6); coordinated or undocumented pattern (R9)",
+    "narrative": "The cardholder identified as customer C13487 used card\u202fC13487\u2011K1 to make an online purchase of product\u202fC for $74.96 on 2016\u201111\u201122 at 16:11:00. The transaction originated from a Samsung SM\u2011G935F device running Android\u202f7.0, Chrome\u202f62.0, with a screen resolution of 1920\u00d71080, flagged as a \u201cNew\u201d identity and routed through an anonymous proxy (IP_PROXY:ANONYMOUS). This same device profile was employed by twenty other cards belonging to twenty different customers for a total of twenty\u2011six transactions amounting to $3,778.14 between 2016\u201111\u201114 and 2016\u201111\u201122, and it had not been used on any card in the preceding thirty days. The card is linked in a weighted component analysis to a ring of twenty\u2011seven cards and seven device profiles, all sharing anonymous\u2011proxy usage, and two previously closed cases (CC\u20112649 and CC\u20112985) exhibit the identical ring signature, indicating coordinated abuse. An earlier transaction on the same card (ID\u202f3460634) occurred on 2016\u201111\u201115 at 20:30:00 for $112.37, also online and for product\u202fC, bringing the total exposure for this episode to $187.33. No prior transactions on C13487\u2011K1 involved product\u202fC at a similar amount, and none originated from this device, underscoring the anomalous nature of the activity. The convergence of a newly introduced device, anonymous proxy routing, and repeated use of the same device across multiple unrelated accounts satisfies the criteria for an undocumented, coordinated fraud pattern, justifying the fraud verdict with a probability of 0.95.",
+    "subjects": [
+      "C13487",
+      "C13487-K1",
+      "C01289-K1",
+      "C01996-K2",
+      "C02910-K1",
+      "C02975-K1",
+      "C03676-K2",
+      "C04108-K2",
+      "C04274-K1",
+      "C05448-K2",
+      "C06710-K1",
+      "C08168-K1",
+      "C09049-K1",
+      "C09906-K1",
+      "C09975-K1",
+      "C10193-K2",
+      "C10326-K1",
+      "C11082-K1",
+      "C11670-K2",
+      "C12796-K1",
+      "C13291-K1",
+      "SM-G935F Build/NRD90M | Android 7.0 | chrome 62.0 for android | 1920x1080"
+    ],
+    "total_amount_usd": 187.33,
+    "activity_dates": [
+      "2016-11-15",
+      "2016-11-22"
+    ]
+  },
+  "stop_reason": "Stopped: ring found in the graph with 5 further independent signal(s); probability 0.95 is at or above 0.85 (section 6).",
+  "tool_calls": 16,
+  "tokens": 6289,
+  "latency_s": 43.3
+}

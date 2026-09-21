@@ -1,0 +1,103 @@
+{
+  "case_id": "HHG-016",
+  "case": {
+    "status": "closed_fraud",
+    "verdict": "fraud",
+    "fraud_probability": 0.97,
+    "pattern": "card_not_present_new_device",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3534820"
+    ],
+    "first_suspicious_txn_id": "3534820",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 59.67,
+    "evidence": [
+      {
+        "claim": "Flagged transaction came from 'Windows |  | edge 16.0 | ', identity status New, proxy none; that profile was used 0 times on C09988-K1 before",
+        "source": "graph",
+        "ref": "query:card_profile(card=C09988-K1)",
+        "entity_ids": [
+          "3534820"
+        ]
+      },
+      {
+        "claim": "Closed cases before 2016-12-12: 0 on this card, 0 naming it as connected, 0 on other cards of C09988, 10 involving the same device profile",
+        "source": "graph",
+        "ref": "query:similar_cases(txn=3534820)",
+        "entity_ids": []
+      },
+      {
+        "claim": "Episode of 1 transactions on C09988-K1 from 2016-12-11 22:39:08, total $59.67 (reasons: ['flagged'])",
+        "source": "graph",
+        "ref": "query:episode(txn=3534820, hours=48, min_prob=0.3)",
+        "entity_ids": [
+          "3534820"
+        ]
+      },
+      {
+        "claim": "Extra check requested by the agent: device_ring({'window_days': 30, 'baseline_days': 30}) because Widen device ring window to see if the new device shows broader sharing that could confirm fraud Result: device profile shared by 53 cards in 30 d, anonymous-proxy share 0%: no ring This did not change the finding.",
+        "source": "graph",
+        "ref": "llm_tool:device_ring",
+        "entity_ids": []
+      },
+      {
+        "claim": "The transaction fits pattern:3 \u2013 Card\u2011not\u2011present fraud from a new device, justifying BLOCK_CARD and CREATE_CASE actions.",
+        "source": "document",
+        "ref": "rag:pattern:3",
+        "entity_ids": []
+      },
+      {
+        "claim": "Similar undisclosed device fraud cases (e.g., CC-2649) were handled with CREATE_CASE and BLOCK_CARD, supporting the same actions here.",
+        "source": "document",
+        "ref": "rag:case:CC-2649",
+        "entity_ids": []
+      }
+    ],
+    "similar_prior_cases": [],
+    "summary": "The customer disputed a $59.67 online purchase on 2016-12-11. Model evidence shows the transaction originated from a previously unseen device (Windows/Edge) marked as New, with a high fraud probability (0.97) and matches the Card\u2011not\u2011present fraud from a new device pattern. Accordingly, the card was blocked (L1) and an automatic fraud case was created.",
+    "written_to_graph": true,
+    "graph_case_id": "CASE-2016-016"
+  },
+  "evidence_requests": [],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denies, corroborated by model_elevated, new_device; exposure $59.67 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "R2: open the fraud case and write it to the graph"
+      }
+    ],
+    "final": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denies, corroborated by model_elevated, new_device; exposure $59.67 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "R2: open the fraud case and write it to the graph"
+      }
+    ],
+    "what_changed": "nothing"
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a: fraud, but exposure $59.67 <= $1,000, no shared device or other customer, known pattern",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Stopped: the customer's denial is corroborated by independent graph/model evidence (model_elevated, new_device); probability 0.98. Further steps would not change the R2 actions.",
+  "tool_calls": 21,
+  "tokens": 3675,
+  "latency_s": 49.7
+}

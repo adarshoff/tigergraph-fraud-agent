@@ -1,0 +1,15 @@
+# Phase 5 schema addition: the GraphRAG vector store.
+# DocChunk holds the retrievable text (README policy rules, the five known patterns, regulatory references and the
+# closed-case analyst notes) with a 256-dimension embedding searched by GDBMS vectorSearch (TigerGraph 4.2).
+# ABOUT_CASE links a note chunk back to its ClosedCase, so retrieval stays inside the graph.
+
+USE GLOBAL
+CREATE VERTEX DocChunk (PRIMARY_ID chunk_id STRING, doc_type STRING, source STRING, title STRING, ref STRING,
+  text STRING) WITH primary_id_as_attribute="true"
+CREATE UNDIRECTED EDGE ABOUT_CASE (FROM DocChunk, TO ClosedCase)
+CREATE GLOBAL SCHEMA_CHANGE JOB add_docchunk {
+  ADD VERTEX DocChunk TO GRAPH FraudGraph;
+  ADD EDGE ABOUT_CASE TO GRAPH FraudGraph;
+  ALTER VERTEX DocChunk ADD VECTOR ATTRIBUTE emb(DIMENSION=256, METRIC="COSINE");
+}
+RUN GLOBAL SCHEMA_CHANGE JOB add_docchunk

@@ -1,0 +1,53 @@
+# Closed cases (closed before the cutoff) related to the flagged transaction: on the same card, naming the card as
+# connected, on another card of the same customer, or involving a transaction that used the same device profile.
+# Per relation: total count plus the max_per_relation most recent cases.
+CREATE OR REPLACE QUERY similar_cases(VERTEX<Transaction> txn, DATETIME cutoff, INT max_per_relation)
+FOR GRAPH FraudGraph SYNTAX v2 {
+  TYPEDEF TUPLE<STRING case_id, STRING via, STRING card_id, STRING customer_id, DATETIME opened_at, STRING outcome,
+                STRING pattern, DOUBLE exposure_usd, INT n_txns, STRING report_filed, STRING analyst_notes> CaseT;
+  HeapAccum<CaseT>(max_per_relation, opened_at DESC) @@same_card, @@connected_card, @@same_customer, @@shared_device;
+  SumAccum<INT> @@n_same_card, @@n_connected_card, @@n_same_customer, @@n_shared_device;
+  OrAccum @is_flagged_card;
+  SetAccum<STRING> @via_device;
+
+  Seed = {txn};
+  Card = SELECT k FROM Seed:s -(MADE)- BankCard:k POST-ACCUM k.@is_flagged_card = TRUE;
+
+  A = SELECT cc FROM Card:k -(ON_CARD)- ClosedCase:cc
+      WHERE cc.closed_at < cutoff
+      ACCUM @@n_same_card += 1,
+            @@same_card += CaseT(cc.case_id, "same_card", cc.card_id, cc.customer_id, cc.opened_at, cc.outcome,
+                                 cc.pattern, cc.exposure_usd, cc.n_txns, cc.report_filed, cc.analyst_notes);
+  B = SELECT cc FROM Card:k -(CONNECTED_TO)- ClosedCase:cc
+      WHERE cc.closed_at < cutoff
+      ACCUM @@n_connected_card += 1,
+            @@connected_card += CaseT(cc.case_id, "connected_card", cc.card_id, cc.customer_id, cc.opened_at,
+                                      cc.outcome, cc.pattern, cc.exposure_usd, cc.n_txns, cc.report_filed,
+                                      cc.analyst_notes);
+  Cust = SELECT u FROM Card:k -(OWNS)- Customer:u;
+  Others = SELECT k2 FROM Cust:u -(OWNS)- BankCard:k2 WHERE NOT k2.@is_flagged_card;
+  C = SELECT cc FROM Others:k2 -(ON_CARD)- ClosedCase:cc
+      WHERE cc.closed_at < cutoff
+      ACCUM @@n_same_customer += 1,
+            @@same_customer += CaseT(cc.case_id, "same_customer", cc.card_id, cc.customer_id, cc.opened_at,
+                                     cc.outcome, cc.pattern, cc.exposure_usd, cc.n_txns, cc.report_filed,
+                                     cc.analyst_notes);
+
+  P = SELECT d FROM Seed:s -(FROM_DEVICE)- DeviceProfile:d;
+  DT = SELECT t FROM P:d -(FROM_DEVICE)- Transaction:t
+       WHERE t.ts < cutoff
+       ACCUM t.@via_device += d.profile;
+  D = SELECT cc FROM DT:t -(INVOLVES)- ClosedCase:cc
+      WHERE cc.closed_at < cutoff
+      ACCUM cc.@via_device += t.@via_device;
+  D = SELECT cc FROM D:cc
+      POST-ACCUM @@n_shared_device += 1,
+                 @@shared_device += CaseT(cc.case_id, "shared_device", cc.card_id, cc.customer_id, cc.opened_at,
+                                          cc.outcome, cc.pattern, cc.exposure_usd, cc.n_txns, cc.report_filed,
+                                          cc.analyst_notes);
+
+  PRINT @@n_same_card AS n_same_card, @@same_card AS same_card,
+        @@n_connected_card AS n_connected_card, @@connected_card AS connected_card,
+        @@n_same_customer AS n_same_customer, @@same_customer AS same_customer,
+        @@n_shared_device AS n_shared_device, @@shared_device AS shared_device;
+}

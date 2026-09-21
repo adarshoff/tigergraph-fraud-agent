@@ -1,0 +1,131 @@
+{
+  "case_id": "HHG-020",
+  "case": {
+    "status": "closed_legitimate",
+    "verdict": "legitimate",
+    "fraud_probability": 0.03,
+    "pattern": "none",
+    "pattern_description": "",
+    "affected_txn_ids": [],
+    "first_suspicious_txn_id": "",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 0.0,
+    "evidence": [
+      {
+        "claim": "Before the flagged transaction C12265-K2 had 82 transactions: 0.0% with product R, 40.2% in the amount band of $125.08, 100.0% in region 264.0",
+        "source": "graph",
+        "ref": "query:card_profile(card=C12265-K2)",
+        "entity_ids": [
+          "C12265-K2"
+        ]
+      },
+      {
+        "claim": "Flagged transaction came from 'Trident/7.0 | Windows 10 | ie 11.0 for desktop | 1920x1080', identity status New, proxy none; that profile was used 0 times on C12265-K2 before",
+        "source": "graph",
+        "ref": "query:card_profile(card=C12265-K2)",
+        "entity_ids": [
+          "3509359"
+        ]
+      },
+      {
+        "claim": "Closed cases before 2016-12-03: 2 on this card, 0 naming it as connected, 0 on other cards of C12265, 2 involving the same device profile",
+        "source": "graph",
+        "ref": "query:similar_cases(txn=3509359)",
+        "entity_ids": [
+          "CC-2447",
+          "CC-2277",
+          "CC-1447",
+          "CC-0487"
+        ]
+      },
+      {
+        "claim": "Episode of 1 transactions on C12265-K2 from 2016-12-03 06:04:26, total $125.08 (reasons: ['flagged'])",
+        "source": "graph",
+        "ref": "query:episode(txn=3509359, hours=48, min_prob=0.3)",
+        "entity_ids": [
+          "3509359"
+        ]
+      },
+      {
+        "claim": "The customer recognises the purchase, made from a new desktop computer (rule: pre-reply probability 0.00 <= 0.35).",
+        "source": "customer",
+        "ref": "evidence_request:customer_validation",
+        "entity_ids": []
+      },
+      {
+        "claim": "The decision follows rule 3a, which requires no report when there is no confirmed or strongly suspected fraud.",
+        "source": "document",
+        "ref": "rag:policy:section:1",
+        "entity_ids": []
+      },
+      {
+        "claim": "The outcome matches prior cleared cases where the customer confirmed the charge and the case was closed with no fraud.",
+        "source": "document",
+        "ref": "rag:case:CC-3640",
+        "entity_ids": []
+      },
+      {
+        "claim": "Although the device was new (pattern 3), the verification response settled the question, consistent with pattern 3 guidance.",
+        "source": "document",
+        "ref": "rag:pattern:3",
+        "entity_ids": []
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-2447",
+      "CC-2277",
+      "CC-1447",
+      "CC-0487"
+    ],
+    "summary": "Transaction 3509359 for $125.08 was made online on 2016-12-03 using card C12265-K2. The real\u2011time model scored it 0.52, but the customer verified the purchase as legitimate. No fraud pattern was identified, exposure is $0.00, and the case was created then closed with no fraud. No regulatory report is required.",
+    "written_to_graph": true,
+    "graph_case_id": "CASE-2016-020"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 3,
+      "assumed_response": "The customer recognises the purchase, made from a new desktop computer (rule: pre-reply probability 0.00 <= 0.35)."
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1: probability 0.00 < 0.70 on weak signals; verify before any block"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: evidence requested"
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: case closed as legitimate"
+      },
+      {
+        "action": "CLOSE_NO_FRAUD",
+        "route": "auto",
+        "reason": "R3: customer confirms the transaction"
+      }
+    ],
+    "what_changed": "The customer confirmed the purchase; probability 0.03 -> 0.03, closed as legitimate (R3)."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a: no confirmed or strongly suspected fraud, so no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "A verification response settled the question (section 6): the customer confirmed it.",
+  "tool_calls": 15,
+  "tokens": 3551,
+  "latency_s": 27.2
+}

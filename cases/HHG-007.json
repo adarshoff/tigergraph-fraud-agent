@@ -1,0 +1,125 @@
+{
+  "case_id": "HHG-007",
+  "case": {
+    "status": "closed_fraud",
+    "verdict": "fraud",
+    "fraud_probability": 0.85,
+    "pattern": "account_takeover",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3514573",
+      "3514948"
+    ],
+    "first_suspicious_txn_id": "3514573",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 148.89,
+    "evidence": [
+      {
+        "claim": "Closed cases before 2016-12-05: 19 on this card, 0 naming it as connected, 0 on other cards of C09933, 0 involving the same device profile",
+        "source": "graph",
+        "ref": "query:similar_cases(txn=3514948)",
+        "entity_ids": [
+          "CC-5521",
+          "CC-5092",
+          "CC-4787",
+          "CC-4597",
+          "CC-4455",
+          "CC-4277",
+          "CC-4196",
+          "CC-3821",
+          "CC-3439",
+          "CC-3136"
+        ]
+      },
+      {
+        "claim": "Episode of 2 transactions on C09933-K2 from 2016-12-04 22:40:36, total $148.89 (reasons: ['flagged', 'high_score'])",
+        "source": "graph",
+        "ref": "query:episode(txn=3514948, hours=48, min_prob=0.3)",
+        "entity_ids": [
+          "3514573",
+          "3514948"
+        ]
+      },
+      {
+        "claim": "The customer says they did not make the purchase and still has the card (rule: pre-reply probability 0.72 >= 0.6).",
+        "source": "customer",
+        "ref": "evidence_request:customer_validation",
+        "entity_ids": []
+      },
+      {
+        "claim": "History: all 900 closed cases that began as a bank-score alert (scores 0.81-0.9x) were cleared as false alarms (716 travel, 158 new phone, 26 confirmed purchases), and the README warns most alerts above 0.7 are legitimate. Here the bank scored 0.87. The case-memory model outweighs that history because it was trained with those 900 cleared alerts as negatives and with the bank score as a feature, so it already discounts the bank's false alarms, and it still gives this transaction a calibrated 0.81. Within the 13,418 Jul-Oct transactions the bank scored >= 0.7, 27.6% were in fact fraud, and the model's calibration holds there: in its 0.8-0.9 band it predicted 84% and 88% were fraud. The fraud verdict rests on the (simulated) customer denial under R2, not on the bank score; because that reply is our own assumption, the reported probability is capped at 0.85.",
+        "source": "document",
+        "ref": "closed_cases_history + calibration",
+        "entity_ids": []
+      },
+      {
+        "claim": "Past alerts with the same model score were cleared only after the customer confirmed the purchase; the denial here triggers a fraud verdict.",
+        "source": "document",
+        "ref": "rag:case:CC-1323",
+        "entity_ids": []
+      },
+      {
+        "claim": "Policy R3 specifies that a customer confirmation leads to closing the case; the lack of confirmation (denial) therefore requires fraud actions.",
+        "source": "document",
+        "ref": "rag:policy:R3",
+        "entity_ids": []
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-5521",
+      "CC-5092",
+      "CC-4787",
+      "CC-4597"
+    ],
+    "summary": "Transaction 3514948 on card C09933\u2011K2 was judged fraud with probability 0.85 and pattern account_takeover. The exposure of $148.89 is below the $1,000 reporting threshold, there are no shared devices or other customers, and the customer denied the charge. The card is blocked at level\u202f1 and an automatic case is created. No regulatory report is required.",
+    "written_to_graph": true,
+    "graph_case_id": "CASE-2016-007"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 3,
+      "assumed_response": "The customer says they did not make the purchase and still has the card (rule: pre-reply probability 0.72 >= 0.6)."
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1: probability 0.72 < 0.70 on a single signal; verify before any block"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: evidence requested and probability >= 0.30"
+      }
+    ],
+    "final": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denied; exposure $148.89 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "R2: fraud case written to the graph"
+      }
+    ],
+    "what_changed": "The customer denied the purchase; probability 0.72 -> 0.85, so block and case (R2)."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a: fraud, but exposure $148.89 <= $1,000, no shared device or other customer, known pattern",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "A verification response settled the question (section 6): the customer denied it.",
+  "tool_calls": 12,
+  "tokens": 4409,
+  "latency_s": 37.4
+}

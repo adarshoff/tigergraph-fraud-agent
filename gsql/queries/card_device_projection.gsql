@@ -1,0 +1,49 @@
+# Card -> device projection for WCC (see gsql/schema_phase3.gsql). clear_card_device removes the previous
+# projection; build_card_device adds a USED_DEVICE edge for every (card, profile) pair seen in [start, cutoff) for
+# profiles shared by min_cards..max_cards distinct cards in that window; with anon_only, only pairs where the card
+# used the profile behind an anonymous/hidden proxy (aggregate issuer-group cards otherwise act as hubs that merge
+# everything into one giant component). card_device_edges reads the projection.
+CREATE OR REPLACE QUERY clear_card_device() FOR GRAPH FraudGraph SYNTAX v2 {
+  SumAccum<INT> @@deleted;
+  X = SELECT c FROM BankCard:c -(USED_DEVICE:e)- DeviceProfile:d ACCUM DELETE(e), @@deleted += 1;
+  PRINT @@deleted AS deleted;
+}
+
+CREATE OR REPLACE QUERY build_card_device(DATETIME start, DATETIME cutoff, INT min_cards, INT max_cards,
+                                          BOOL anon_only)
+FOR GRAPH FraudGraph SYNTAX v2 {
+  MapAccum<STRING, SumAccum<INT>> @n_by_card, @anon_by_card;
+  MapAccum<STRING, SumAccum<DOUBLE>> @amt_by_card;
+  MapAccum<STRING, MinAccum<DATETIME>> @first_by_card;
+  MapAccum<STRING, MaxAccum<DATETIME>> @last_by_card;
+  SumAccum<INT> @@inserted, @@profiles;
+
+  T = SELECT t FROM Transaction:t WHERE t.ts >= start AND t.ts < cutoff;
+  D = SELECT d FROM T:t -(FROM_DEVICE:e)- DeviceProfile:d
+      ACCUM d.@n_by_card += (t.card_id -> 1), d.@amt_by_card += (t.card_id -> t.amount),
+            d.@first_by_card += (t.card_id -> t.ts), d.@last_by_card += (t.card_id -> t.ts),
+            IF e.proxy_type == "IP_PROXY:ANONYMOUS" OR e.proxy_type == "IP_PROXY:HIDDEN" THEN
+              d.@anon_by_card += (t.card_id -> 1)
+            END
+      POST-ACCUM
+        IF d.@n_by_card.size() >= min_cards AND d.@n_by_card.size() <= max_cards THEN
+          @@profiles += 1,
+          FOREACH (cid, n) IN d.@n_by_card DO
+            IF NOT anon_only OR d.@anon_by_card.get(cid) > 0 THEN
+              INSERT INTO USED_DEVICE VALUES (cid, d, n, d.@amt_by_card.get(cid), d.@anon_by_card.get(cid),
+                                              d.@first_by_card.get(cid), d.@last_by_card.get(cid)),
+              @@inserted += 1
+            END
+          END
+        END;
+  PRINT @@profiles AS profiles, @@inserted AS inserted;
+}
+
+CREATE OR REPLACE QUERY card_device_edges() FOR GRAPH FraudGraph SYNTAX v2 {
+  TYPEDEF TUPLE<STRING card_id, STRING profile, INT n_txns, DOUBLE amount, INT anon_n, DATETIME first_ts,
+                DATETIME last_ts> EdgeRow;
+  ListAccum<EdgeRow> @@edges;
+  X = SELECT c FROM BankCard:c -(USED_DEVICE:e)- DeviceProfile:d
+      ACCUM @@edges += EdgeRow(c.card_id, d.profile, e.n_txns, e.amount, e.anon_n, e.first_ts, e.last_ts);
+  PRINT @@edges AS edges;
+}

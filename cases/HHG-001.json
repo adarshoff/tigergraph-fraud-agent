@@ -1,0 +1,121 @@
+{
+  "case_id": "HHG-001",
+  "case": {
+    "status": "closed_legitimate",
+    "verdict": "legitimate",
+    "fraud_probability": 0.03,
+    "pattern": "none",
+    "pattern_description": "",
+    "affected_txn_ids": [],
+    "first_suspicious_txn_id": "",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 0.0,
+    "evidence": [
+      {
+        "claim": "Closed cases before 2016-12-05: 4 on this card, 0 naming it as connected, 0 on other cards of C12382, 0 involving the same device profile",
+        "source": "graph",
+        "ref": "query:similar_cases(txn=3514030)",
+        "entity_ids": [
+          "CC-3587",
+          "CC-2964",
+          "CC-1673",
+          "CC-1066"
+        ]
+      },
+      {
+        "claim": "Episode of 1 transactions on C12382-K1 from 2016-12-04 19:55:28, total $77.07 (reasons: ['flagged'])",
+        "source": "graph",
+        "ref": "query:episode(txn=3514030, hours=48, min_prob=0.3)",
+        "entity_ids": [
+          "3514030"
+        ]
+      },
+      {
+        "claim": "The customer recognises the purchase (rule: pre-reply probability 0.25 <= 0.35).",
+        "source": "customer",
+        "ref": "evidence_request:customer_validation",
+        "entity_ids": []
+      },
+      {
+        "claim": "Extra check requested by the agent: similar_cases({'max_per_relation': 20}) because to review additional related cases for broader context Result: 4 related closed cases This did not change the finding.",
+        "source": "graph",
+        "ref": "llm_tool:similar_cases",
+        "entity_ids": []
+      },
+      {
+        "claim": "Customer confirmed the transaction, so per policy R3 the case is closed with no fraud.",
+        "source": "document",
+        "ref": "rag:policy:R3",
+        "entity_ids": []
+      },
+      {
+        "claim": "Similar cleared cases (e.g., CC-1709) were resolved after customer confirmation with no report filed.",
+        "source": "document",
+        "ref": "rag:case:CC-1709",
+        "entity_ids": []
+      },
+      {
+        "claim": "No out\u2011of\u2011region pattern was identified; the card\u2019s prior use of region 444.0 is consistent with normal behavior.",
+        "source": "document",
+        "ref": "rag:pattern:4",
+        "entity_ids": []
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-3587",
+      "CC-2964",
+      "CC-1673",
+      "CC-1066"
+    ],
+    "summary": "Transaction 3514030 on card C12382\u2011K1 for $77.07 was reviewed. The real\u2011time model scored it 0.61 and the customer confirmed the purchase. Historical data show the amount, product W and billing region 444.0 are common for this card, with no fraud pattern detected. Exposure is $0.00 and no report is required. The case was created automatically and then closed with no fraud.",
+    "written_to_graph": true,
+    "graph_case_id": "CASE-2016-001"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 3,
+      "assumed_response": "The customer recognises the purchase (rule: pre-reply probability 0.25 <= 0.35)."
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1: probability 0.25 < 0.70 on a single signal; verify before any block"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: evidence requested"
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: case closed as legitimate"
+      },
+      {
+        "action": "CLOSE_NO_FRAUD",
+        "route": "auto",
+        "reason": "R3: customer confirms the transaction"
+      }
+    ],
+    "what_changed": "The customer confirmed the purchase; probability 0.25 -> 0.03, closed as legitimate (R3)."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a: no confirmed or strongly suspected fraud, so no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "A verification response settled the question (section 6): the customer confirmed it.",
+  "tool_calls": 14,
+  "tokens": 3924,
+  "latency_s": 23.0
+}

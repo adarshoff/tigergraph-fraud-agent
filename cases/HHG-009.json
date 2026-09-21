@@ -1,0 +1,101 @@
+{
+  "case_id": "HHG-009",
+  "case": {
+    "status": "closed_fraud",
+    "verdict": "fraud",
+    "fraud_probability": 0.97,
+    "pattern": "card_not_present_fraud",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3581141"
+    ],
+    "first_suspicious_txn_id": "3581141",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 30.02,
+    "evidence": [
+      {
+        "claim": "Closed cases before 2016-12-28: 0 on this card, 0 naming it as connected, 0 on other cards of C08299, 0 involving the same device profile",
+        "source": "graph",
+        "ref": "query:similar_cases(txn=3581141)",
+        "entity_ids": []
+      },
+      {
+        "claim": "Episode of 1 transactions on C08299-K1 from 2016-12-28 12:10:53, total $30.02 (reasons: ['flagged', 'high_score'])",
+        "source": "graph",
+        "ref": "query:episode(txn=3581141, hours=48, min_prob=0.3)",
+        "entity_ids": [
+          "3581141"
+        ]
+      },
+      {
+        "claim": "Extra check requested by the agent: recurring_check({'abs_tol': 10.0, 'rel_tol': 0.25}) because looser tolerance may reveal a subscription pattern for the $30.02 amount Result: 12 similar prior charges, not monthly This did not change the finding.",
+        "source": "graph",
+        "ref": "llm_tool:recurring_check",
+        "entity_ids": []
+      },
+      {
+        "claim": "The decision follows pattern:3, which defines card\u2011not\u2011present fraud from a new device and prescribes blocking the card and creating a case.",
+        "source": "document",
+        "ref": "rag:pattern:3",
+        "entity_ids": []
+      },
+      {
+        "claim": "Similar prior cases (e.g., CC-2649) applied the same actions\u2014BLOCK_CARD and CREATE_CASE\u2014when fraud was confirmed for online purchases of comparable size.",
+        "source": "document",
+        "ref": "rag:case:CC-2649",
+        "entity_ids": []
+      },
+      {
+        "claim": "Policy section 1 outlines that BLOCK_CARD and CREATE_CASE are appropriate actions for confirmed fraud exposures under $1,000.",
+        "source": "document",
+        "ref": "rag:policy:section:1",
+        "entity_ids": []
+      }
+    ],
+    "similar_prior_cases": [],
+    "summary": "The $30.02 online purchase on 2016-12-28 was flagged as fraud with a 0.97 probability and classified under the card\u2011not\u2011present fraud pattern. The customer's denial is supported by model evidence and a history of similar small\u2011amount purchases. The card has been blocked (L1) and an automatic case has been created. No regulatory report is required because the exposure is below $1,000 and there are no linked devices or customers.",
+    "written_to_graph": true,
+    "graph_case_id": "CASE-2016-009"
+  },
+  "evidence_requests": [],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denies, corroborated by model_high; exposure $30.02 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "R2: open the fraud case and write it to the graph"
+      }
+    ],
+    "final": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denies, corroborated by model_high; exposure $30.02 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "R2: open the fraud case and write it to the graph"
+      }
+    ],
+    "what_changed": "nothing"
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a: fraud, but exposure $30.02 <= $1,000, no shared device or other customer, known pattern",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Stopped: the customer's denial is corroborated by independent graph/model evidence (model_high); probability 1.00. Further steps would not change the R2 actions.",
+  "tool_calls": 13,
+  "tokens": 3862,
+  "latency_s": 32.9
+}

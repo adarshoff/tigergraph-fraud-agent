@@ -1,0 +1,6 @@
+{
+  "neg_sample": 80000,
+  "neg_pool": 402449,
+  "r": 0.19878295138017488,
+  "note": "p_true = r*p / (1 - p + r*p); cleared-case txns were kept at rate 1 (ignored here)"
+}

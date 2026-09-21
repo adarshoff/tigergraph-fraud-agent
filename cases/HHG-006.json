@@ -1,0 +1,185 @@
+{
+  "case_id": "HHG-006",
+  "case": {
+    "status": "escalated",
+    "verdict": "fraud",
+    "fraud_probability": 0.97,
+    "pattern": "undocumented",
+    "pattern_description": "Structuring: 4 online purchases on one card within 30 minutes, each just under $500 ($478.95, $456.96, $488.04, $482.12), total $1,906.07, splitting spend to stay below a $500 review threshold. Found by scanning the card's online purchases between $400 and $500 within 60 minutes. The same signature appears in confirmed closed cases CC-3748, CC-3841, CC-3907, CC-4086, CC-4124.",
+    "affected_txn_ids": [
+      "3476602",
+      "3476633",
+      "3476665",
+      "3476682"
+    ],
+    "first_suspicious_txn_id": "3476602",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 1906.07,
+    "evidence": [
+      {
+        "claim": "4 online purchases on C07297-K1 within 30 minutes (2016-11-21 20:00:00 to 20:30:00), each between $400 and $500 ($478.95, $456.96, $488.04, $482.12), total $1,906.07",
+        "source": "graph",
+        "ref": "query:structuring(card=C07297-K1, lo=400, hi=500, window_min=60)",
+        "entity_ids": [
+          "3476602",
+          "3476633",
+          "3476665",
+          "3476682"
+        ]
+      },
+      {
+        "claim": "2 online transactions on C07297-K1 within 48 h of the flagged one have a prior-corrected model score >= 0.3 (out of 7 card transactions in that window)",
+        "source": "graph",
+        "ref": "query:card_window(card=C07297-K1, hours=48)",
+        "entity_ids": [
+          "3476633",
+          "3476665"
+        ]
+      },
+      {
+        "claim": "Before the flagged transaction C07297-K1 had 199 transactions: 1.5% with product C, 5.5% in the amount band of $482.12, 14.1% in region 264.0",
+        "source": "graph",
+        "ref": "query:card_profile(card=C07297-K1)",
+        "entity_ids": [
+          "C07297-K1"
+        ]
+      },
+      {
+        "claim": "Flagged transaction came from 'Trident/7.0 | Windows 7 | ie 11.0 for desktop | 1920x1080', identity status New, proxy none; that profile was used 2 times on C07297-K1 before",
+        "source": "graph",
+        "ref": "query:card_profile(card=C07297-K1)",
+        "entity_ids": [
+          "3476682"
+        ]
+      },
+      {
+        "claim": "Closed cases before 2016-11-22: 0 on this card, 0 naming it as connected, 0 on other cards of C07297, 25 involving the same device profile",
+        "source": "graph",
+        "ref": "query:similar_cases(txn=3476682)",
+        "entity_ids": []
+      },
+      {
+        "claim": "8 confirmed closed cases have the same structuring signature in their transactions: CC-3748, CC-3841, CC-3907, CC-4086, CC-4124, CC-1949, CC-0447, CC-4741 (recorded as card_not_present_fraud, card_not_present_new_device, undocumented)",
+        "source": "graph",
+        "ref": "query:case_signatures(min_txns=3)",
+        "entity_ids": [
+          "CC-3748",
+          "CC-3841",
+          "CC-3907",
+          "CC-4086",
+          "CC-4124",
+          "CC-1949",
+          "CC-0447",
+          "CC-4741"
+        ]
+      },
+      {
+        "claim": "Episode of 4 transactions on C07297-K1 from 2016-11-21 20:00:00, total $1,906.07 (reasons: ['detector', 'flagged', 'high_score'])",
+        "source": "graph",
+        "ref": "query:episode(txn=3476682, hours=48, min_prob=0.3)",
+        "entity_ids": [
+          "3476602",
+          "3476633",
+          "3476665",
+          "3476682"
+        ]
+      },
+      {
+        "claim": "The activity is classified as an undocumented pattern requiring case creation, report filing, and escalation.",
+        "source": "document",
+        "ref": "rag:policy:R9",
+        "entity_ids": []
+      },
+      {
+        "claim": "A similar four\u2011transaction, sub\u2011$500 structuring fraud was confirmed in case CC-3841.",
+        "source": "document",
+        "ref": "rag:case:CC-3841",
+        "entity_ids": []
+      },
+      {
+        "claim": "Card\u2011not\u2011present fraud often appears as a burst of two to four online purchases within 48\u202fhours, matching the observed behavior.",
+        "source": "document",
+        "ref": "rag:pattern:2",
+        "entity_ids": []
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-3748",
+      "CC-3841",
+      "CC-3907",
+      "CC-4086",
+      "CC-4124",
+      "CC-1949"
+    ],
+    "summary": "The customer reported an unauthorized $482.12 purchase (transaction 3476682). Investigation revealed four online purchases on card C07297-K1 within 30 minutes, each between $456.96 and $488.04, totaling $1,906.07. The activity matches an undocumented structuring pattern seen in other fraud cases, giving a fraud probability of 0.97. The card has been blocked, a case created, a regulatory report filed, and the matter escalated to an analyst.",
+    "written_to_graph": true,
+    "graph_case_id": "CASE-2016-006"
+  },
+  "evidence_requests": [],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denies; exposure $1,906.07 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: fraud probability above 0.30; case written to the graph"
+      },
+      {
+        "action": "FILE_REPORT",
+        "route": "L2",
+        "reason": "3a: fraud and exposure $1,906.07 > $1,000; coordinated or undocumented pattern (R9)"
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R9: repeated abuse that fits no documented pattern"
+      }
+    ],
+    "final": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denies; exposure $1,906.07 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: fraud probability above 0.30; case written to the graph"
+      },
+      {
+        "action": "FILE_REPORT",
+        "route": "L2",
+        "reason": "3a: fraud and exposure $1,906.07 > $1,000; coordinated or undocumented pattern (R9)"
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R9: repeated abuse that fits no documented pattern"
+      }
+    ],
+    "what_changed": "nothing"
+  },
+  "sar": {
+    "file": true,
+    "reason": "3a: fraud and exposure $1,906.07 > $1,000; coordinated or undocumented pattern (R9)",
+    "narrative": "Customer C07297, holder of card C07297\u2011K1, was the subject of four online purchases of product\u202fC on 2016\u201111\u201121 between 20:00 and 20:30, each amount ranging from $456.96 to $488.04, for a combined exposure of $1,906.07. The final transaction, identified as 3476682 for $482.12 at 20:30, was reported by the customer as unauthorized. All four transactions originated from the same device profile \u2013 \u201cTrident/7.0 | Windows\u202f7 | ie\u202f11.0 for desktop | 1920x1080\u201d \u2013 which was marked as New for this account and was not routed through a proxy. This device profile had been used only twice previously on the card and appears in 25 closed cases involving similar structuring behavior. The activity matches an undocumented coordinated structuring pattern observed in eight confirmed fraud cases, each featuring four near\u2011$500 online purchases within minutes. Historically, only 1.5\u202f% of the card\u2019s 199 prior transactions involved product\u202fC, 5.5\u202f% fell in the $482.12 amount band, and 14.1\u202f% occurred in region\u202f264.0, making the rapid burst highly anomalous. With a fraud probability of 0.97, exposure above $1,000, and the undocumented pattern, the transaction set is classified as fraud, the card has been blocked, and a report has been filed.",
+    "subjects": [
+      "C07297",
+      "C07297-K1"
+    ],
+    "total_amount_usd": 1906.07,
+    "activity_dates": [
+      "2016-11-21",
+      "2016-11-21"
+    ]
+  },
+  "stop_reason": "Stopped: structuring found in the graph with 5 further independent signal(s); probability 0.97 is at or above 0.85 (section 6).",
+  "tool_calls": 16,
+  "tokens": 6290,
+  "latency_s": 24.1
+}

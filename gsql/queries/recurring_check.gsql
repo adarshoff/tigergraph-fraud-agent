@@ -1,0 +1,14 @@
+# Prior charges on the flagged transaction's card with the same product code and a similar amount
+# (within abs_tol dollars or rel_tol of the amount), with their devices. Spacing is computed by the caller.
+CREATE OR REPLACE QUERY recurring_check(VERTEX<Transaction> txn, DATETIME cutoff, DOUBLE abs_tol, DOUBLE rel_tol)
+FOR GRAPH FraudGraph SYNTAX v2 {
+  SetAccum<STRING> @device;
+
+  Seed = {txn};
+  Q = SELECT o FROM Seed:s -(MADE)- BankCard:k -(MADE)- Transaction:o
+      WHERE o.ts < s.ts AND o.ts < cutoff AND o.product_cd == s.product_cd
+            AND (abs(o.amount - s.amount) <= abs_tol OR abs(o.amount - s.amount) <= rel_tol * s.amount);
+  X = SELECT o FROM Q:o -(FROM_DEVICE)- DeviceProfile:d ACCUM o.@device += d.profile;
+  Y = SELECT s FROM Seed:s -(FROM_DEVICE)- DeviceProfile:d ACCUM s.@device += d.profile;
+  PRINT Seed, Q;
+}

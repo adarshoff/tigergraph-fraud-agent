@@ -1,0 +1,16 @@
+# Phase 3 schema addition: card -> device projection for the WCC graph algorithm.
+# Run by scripts/install_queries.py (only if USED_DEVICE does not exist yet).
+#
+# USED_DEVICE links a card to a device profile it used inside a time window. It is rebuilt per investigation
+# (clear_card_device + build_card_device, data before the case's opened_at only) and keeps only profiles shared
+# by a limited number of cards, so generic profiles ("iOS Device | ...", 300+ cards) don't glue everything into
+# one component. GDBMS_ALGO.community.wcc then runs over {BankCard, DeviceProfile} x {USED_DEVICE}.
+# A global schema change job only accepts "ADD EDGE <existing type> TO GRAPH", so the type is created first.
+
+USE GLOBAL
+CREATE UNDIRECTED EDGE USED_DEVICE (FROM BankCard, TO DeviceProfile,
+  n_txns INT, amount DOUBLE, anon_n INT, first_ts DATETIME, last_ts DATETIME)
+CREATE GLOBAL SCHEMA_CHANGE JOB add_used_device {
+  ADD EDGE USED_DEVICE TO GRAPH FraudGraph;
+}
+RUN GLOBAL SCHEMA_CHANGE JOB add_used_device

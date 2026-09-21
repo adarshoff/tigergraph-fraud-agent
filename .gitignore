@@ -1,0 +1,37 @@
+# ---- secrets: never commit anything with a real credential in it
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*secret*
+*credentials*
+
+# ---- the provided dataset and anything derived from it (large, and not ours to redistribute)
+*.csv
+*.csv.gz
+*.gz
+*.parquet
+case_memory_model.txt
+
+# derived/: keep the small analysis artefacts, ignore the data dumps
+derived/*
+!derived/calibration.json
+!derived/episode_tuning.json
+!derived/expected_counts.json
+!derived/model_prior.json
+!derived/run_summary.json
+!derived/wcc_query.json
+
+# ---- run logs and scratch work
+*_log.txt
+scratch/
+
+# ---- python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+venv/
+.venv/

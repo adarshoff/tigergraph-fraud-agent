@@ -1,0 +1,132 @@
+{
+  "case_id": "HHG-011",
+  "case": {
+    "status": "closed_fraud",
+    "verdict": "fraud",
+    "fraud_probability": 0.965,
+    "pattern": "card_not_present_new_device",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3578491",
+      "3580403",
+      "3583368"
+    ],
+    "first_suspicious_txn_id": "3578491",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 162.19,
+    "evidence": [
+      {
+        "claim": "2 online transactions on C11923-K2 within 48 h of the flagged one have a prior-corrected model score >= 0.3 (out of 64 card transactions in that window)",
+        "source": "graph",
+        "ref": "query:card_window(card=C11923-K2, hours=48)",
+        "entity_ids": [
+          "3578491",
+          "3580403"
+        ]
+      },
+      {
+        "claim": "Flagged transaction came from 'SM-G610F Build/NRD90M |  | chrome 66.0 for android | ', identity status New, proxy none; that profile was used 0 times on C11923-K2 before",
+        "source": "graph",
+        "ref": "query:card_profile(card=C11923-K2)",
+        "entity_ids": [
+          "3583368"
+        ]
+      },
+      {
+        "claim": "Closed cases before 2016-12-29: 11 on this card, 0 naming it as connected, 0 on other cards of C11923, 0 involving the same device profile",
+        "source": "graph",
+        "ref": "query:similar_cases(txn=3583368)",
+        "entity_ids": [
+          "CC-4743",
+          "CC-4501",
+          "CC-3905",
+          "CC-3206",
+          "CC-3039",
+          "CC-2799",
+          "CC-2673",
+          "CC-2247",
+          "CC-1056",
+          "CC-0290"
+        ]
+      },
+      {
+        "claim": "Episode of 3 transactions on C11923-K2 from 2016-12-27 05:19:26, total $162.19 (reasons: ['flagged', 'high_score'])",
+        "source": "graph",
+        "ref": "query:episode(txn=3583368, hours=48, min_prob=0.3)",
+        "entity_ids": [
+          "3578491",
+          "3580403",
+          "3583368"
+        ]
+      },
+      {
+        "claim": "The decision follows pattern\u202f3: card\u2011not\u2011present fraud from a new device, which triggers blocking and case creation.",
+        "source": "document",
+        "ref": "rag:pattern:3",
+        "entity_ids": []
+      },
+      {
+        "claim": "Actions BLOCK_CARD (L1) and CREATE_CASE (auto) are prescribed by the policy action table for confirmed fraud.",
+        "source": "document",
+        "ref": "rag:policy:section:1",
+        "entity_ids": []
+      },
+      {
+        "claim": "Similar past alerts involving new devices were resolved by verifying with the customer, but here the denial and model evidence meet the fraud threshold.",
+        "source": "document",
+        "ref": "rag:case:CC-4743",
+        "entity_ids": []
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-4743",
+      "CC-4501",
+      "CC-3905",
+      "CC-3206"
+    ],
+    "summary": "The $131.30 online purchase on 2016-12-29 was flagged as fraud with a 0.96 probability under the card\u2011not\u2011present new\u2011device pattern. The customer denied the charge, and the model evidence (new device profile, burst of transactions, high scores) corroborates the denial. The card C11923\u2011K2 is being blocked (L1) and an automatic fraud case is created. Exposure is $162.19, below the $1,000 reporting threshold, so no external report is required.",
+    "written_to_graph": true,
+    "graph_case_id": "CASE-2016-011"
+  },
+  "evidence_requests": [],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denies, corroborated by burst, model_elevated, new_device; exposure $162.19 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "R2: open the fraud case and write it to the graph"
+      }
+    ],
+    "final": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denies, corroborated by burst, model_elevated, new_device; exposure $162.19 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "R2: open the fraud case and write it to the graph"
+      }
+    ],
+    "what_changed": "nothing"
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a: fraud, but exposure $162.19 <= $1,000, no shared device or other customer, known pattern",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Stopped: the customer's denial is corroborated by independent graph/model evidence (burst, model_elevated, new_device); probability 0.97. Further steps would not change the R2 actions.",
+  "tool_calls": 15,
+  "tokens": 3574,
+  "latency_s": 28.7
+}

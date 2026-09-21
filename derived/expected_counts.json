@@ -1,0 +1,28 @@
+{
+  "vertices": {
+    "Transaction": 590742,
+    "Customer": 13553,
+    "BankCard": 14317,
+    "DeviceProfile": 9705,
+    "EmailDomain": 60,
+    "BillingRegion": 332,
+    "ClosedCase": 5565,
+    "Alert": 20,
+    "InvestigationCase": 0
+  },
+  "edges": {
+    "OWNS": 14317,
+    "MADE": 590742,
+    "NEXT": 576425,
+    "FROM_DEVICE": 140784,
+    "PURCHASER_EMAIL": 496262,
+    "RECIPIENT_EMAIL": 137453,
+    "BILLED_IN": 525003,
+    "INVOLVES": 14955,
+    "ON_CARD": 5565,
+    "CONNECTED_TO": 92,
+    "FLAGS": 20,
+    "ALERT_ON_CARD": 20
+  },
+  "model_scored_txns": 173338
+}

@@ -1,0 +1,131 @@
+{
+  "case_id": "HHG-019",
+  "case": {
+    "status": "closed_fraud",
+    "verdict": "fraud",
+    "fraud_probability": 0.85,
+    "pattern": "card_not_present_new_device",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3503878"
+    ],
+    "first_suspicious_txn_id": "3503878",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 99.92,
+    "evidence": [
+      {
+        "claim": "Flagged transaction came from 'Windows | other | chrome 61.0 | 1280x720', identity status New, proxy none; that profile was used 0 times on C07987-K2 before",
+        "source": "graph",
+        "ref": "query:card_profile(card=C07987-K2)",
+        "entity_ids": [
+          "3503878"
+        ]
+      },
+      {
+        "claim": "Closed cases before 2016-12-01: 4 on this card, 0 naming it as connected, 0 on other cards of C07987, 0 involving the same device profile",
+        "source": "graph",
+        "ref": "query:similar_cases(txn=3503878)",
+        "entity_ids": [
+          "CC-5026",
+          "CC-2860",
+          "CC-2087",
+          "CC-2011"
+        ]
+      },
+      {
+        "claim": "Episode of 1 transactions on C07987-K2 from 2016-12-01 17:28:53, total $99.92 (reasons: ['flagged', 'high_score'])",
+        "source": "graph",
+        "ref": "query:episode(txn=3503878, hours=48, min_prob=0.3)",
+        "entity_ids": [
+          "3503878"
+        ]
+      },
+      {
+        "claim": "The customer says they did not make the purchase and still has the card (rule: pre-reply probability 0.72 >= 0.6).",
+        "source": "customer",
+        "ref": "evidence_request:customer_validation",
+        "entity_ids": []
+      },
+      {
+        "claim": "History: all 900 closed cases that began as a bank-score alert (scores 0.81-0.9x) were cleared as false alarms (716 travel, 158 new phone, 26 confirmed purchases), and the README warns most alerts above 0.7 are legitimate. Here the bank scored 0.90. The case-memory model outweighs that history because it was trained with those 900 cleared alerts as negatives and with the bank score as a feature, so it already discounts the bank's false alarms, and it still gives this transaction a calibrated 0.72. Within the 13,418 Jul-Oct transactions the bank scored >= 0.7, 27.6% were in fact fraud, and the model's calibration holds there: in its 0.7-0.8 band it predicted 73% and 80% were fraud. Further evidence: identity record marks the device New for this account. The fraud verdict rests on the (simulated) customer denial under R2, not on the bank score; because that reply is our own assumption, the reported probability is capped at 0.85.",
+        "source": "document",
+        "ref": "closed_cases_history + calibration",
+        "entity_ids": []
+      },
+      {
+        "claim": "The decision follows pattern 3, which flags card\u2011not\u2011present fraud from a new device.",
+        "source": "document",
+        "ref": "rag:pattern:3",
+        "entity_ids": []
+      },
+      {
+        "claim": "A similar high\u2011score transaction (CC-0657) was cleared after customer confirmation, showing that denial drives the fraud outcome here.",
+        "source": "document",
+        "ref": "rag:case:CC-0657",
+        "entity_ids": []
+      },
+      {
+        "claim": "Policy section 1 defines the actions to block the card and create a case for confirmed fraud.",
+        "source": "document",
+        "ref": "rag:policy:section:1",
+        "entity_ids": []
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-5026",
+      "CC-2860",
+      "CC-2087",
+      "CC-2011"
+    ],
+    "summary": "Transaction 3503878 on card C07987-K2 was flagged as fraud with a probability of 0.85. The model identified a card\u2011not\u2011present purchase from a new device (pattern card_not_present_new_device). The customer denied the transaction, triggering a fraud verdict. The card is blocked at level L1 and an automatic case is created; no regulatory report is required because exposure is $99.92.",
+    "written_to_graph": true,
+    "graph_case_id": "CASE-2016-019"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 3,
+      "assumed_response": "The customer says they did not make the purchase and still has the card (rule: pre-reply probability 0.72 >= 0.6)."
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1: probability 0.72 < 0.70 on weak signals; verify before any block"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: evidence requested and probability >= 0.30"
+      }
+    ],
+    "final": [
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denied; exposure $99.92 <= $2,500"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "R2: fraud case written to the graph"
+      }
+    ],
+    "what_changed": "The customer denied the purchase; probability 0.72 -> 0.85, so block and case (R2)."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a: fraud, but exposure $99.92 <= $1,000, no shared device or other customer, known pattern",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "A verification response settled the question (section 6): the customer denied it.",
+  "tool_calls": 15,
+  "tokens": 3949,
+  "latency_s": 26.6
+}

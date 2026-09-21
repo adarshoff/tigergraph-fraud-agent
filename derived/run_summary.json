@@ -1,0 +1,326 @@
+{
+  "HHG-017": {
+    "stats": {
+      "tool_calls": 23,
+      "tokens": 3856,
+      "latency_s": 27.4
+    },
+    "problems": [],
+    "verdict": "legitimate",
+    "probability": 0.03,
+    "extra_tools": [
+      {
+        "tool": "device_ring",
+        "params": {
+          "window_days": 45,
+          "baseline_days": 30
+        },
+        "reason": "wider window may reveal a ring pattern for the shared device",
+        "detector": "ring",
+        "used_params": {
+          "window_days": 45,
+          "baseline_days": 30
+        },
+        "result": "device profile shared by 164 cards in 45 d, anonymous-proxy share 3%: no ring",
+        "changed_the_finding": false
+      },
+      {
+        "tool": "similar_cases",
+        "params": {
+          "max_per_relation": 20
+        },
+        "reason": "more related cases could strengthen the similarity signal",
+        "detector": "similar_cases",
+        "used_params": {
+          "max_per_relation": 20
+        },
+        "result": "1 related closed cases",
+        "changed_the_finding": false
+      },
+      {
+        "tool": "recurring_check",
+        "params": {
+          "abs_tol": 5.0,
+          "rel_tol": 0.1
+        },
+        "reason": "looser tolerances may detect a subscription\u2011like recurring pattern",
+        "detector": "recurring",
+        "used_params": {
+          "abs_tol": 5.0,
+          "rel_tol": 0.1
+        },
+        "result": "3 similar prior charges, not monthly",
+        "changed_the_finding": false
+      }
+    ]
+  },
+  "HHG-015": {
+    "stats": {
+      "tool_calls": 15,
+      "tokens": 3490,
+      "latency_s": 16.5
+    },
+    "problems": [],
+    "verdict": "legitimate",
+    "probability": 0.03,
+    "extra_tools": []
+  },
+  "HHG-006": {
+    "stats": {
+      "tool_calls": 16,
+      "tokens": 6290,
+      "latency_s": 24.1
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.97,
+    "extra_tools": []
+  },
+  "HHG-014": {
+    "stats": {
+      "tool_calls": 16,
+      "tokens": 6289,
+      "latency_s": 43.3
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.953,
+    "extra_tools": []
+  },
+  "HHG-002": {
+    "stats": {
+      "tool_calls": 11,
+      "tokens": 4436,
+      "latency_s": 30.3
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.85,
+    "extra_tools": []
+  },
+  "HHG-018": {
+    "stats": {
+      "tool_calls": 12,
+      "tokens": 3807,
+      "latency_s": 36.0
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.967,
+    "extra_tools": []
+  },
+  "HHG-019": {
+    "stats": {
+      "tool_calls": 15,
+      "tokens": 3949,
+      "latency_s": 26.6
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.85,
+    "extra_tools": []
+  },
+  "HHG-010": {
+    "stats": {
+      "tool_calls": 15,
+      "tokens": 3510,
+      "latency_s": 28.0
+    },
+    "problems": [],
+    "verdict": "legitimate",
+    "probability": 0.03,
+    "extra_tools": []
+  },
+  "HHG-020": {
+    "stats": {
+      "tool_calls": 15,
+      "tokens": 3551,
+      "latency_s": 27.2
+    },
+    "problems": [],
+    "verdict": "legitimate",
+    "probability": 0.03,
+    "extra_tools": []
+  },
+  "HHG-001": {
+    "stats": {
+      "tool_calls": 14,
+      "tokens": 3924,
+      "latency_s": 23.0
+    },
+    "problems": [],
+    "verdict": "legitimate",
+    "probability": 0.03,
+    "extra_tools": [
+      {
+        "tool": "similar_cases",
+        "params": {
+          "max_per_relation": 20
+        },
+        "reason": "to review additional related cases for broader context",
+        "detector": "similar_cases",
+        "used_params": {
+          "max_per_relation": 20
+        },
+        "result": "4 related closed cases",
+        "changed_the_finding": false
+      }
+    ]
+  },
+  "HHG-007": {
+    "stats": {
+      "tool_calls": 12,
+      "tokens": 4409,
+      "latency_s": 37.4
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.85,
+    "extra_tools": []
+  },
+  "HHG-005": {
+    "stats": {
+      "tool_calls": 15,
+      "tokens": 3746,
+      "latency_s": 30.7
+    },
+    "problems": [],
+    "verdict": "legitimate",
+    "probability": 0.03,
+    "extra_tools": []
+  },
+  "HHG-013": {
+    "stats": {
+      "tool_calls": 15,
+      "tokens": 3470,
+      "latency_s": 25.1
+    },
+    "problems": [],
+    "verdict": "legitimate",
+    "probability": 0.03,
+    "extra_tools": []
+  },
+  "HHG-003": {
+    "stats": {
+      "tool_calls": 12,
+      "tokens": 4005,
+      "latency_s": 29.7
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.906,
+    "extra_tools": []
+  },
+  "HHG-016": {
+    "stats": {
+      "tool_calls": 21,
+      "tokens": 3675,
+      "latency_s": 49.7
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.97,
+    "extra_tools": [
+      {
+        "tool": "device_ring",
+        "params": {
+          "window_days": 30,
+          "baseline_days": 30
+        },
+        "reason": "Widen device ring window to see if the new device shows broader sharing that could confirm fraud",
+        "detector": "ring",
+        "used_params": {
+          "window_days": 30,
+          "baseline_days": 30
+        },
+        "result": "device profile shared by 53 cards in 30 d, anonymous-proxy share 0%: no ring",
+        "changed_the_finding": false
+      }
+    ]
+  },
+  "HHG-012": {
+    "stats": {
+      "tool_calls": 14,
+      "tokens": 3985,
+      "latency_s": 10.7
+    },
+    "problems": [],
+    "verdict": "legitimate",
+    "probability": 0.03,
+    "extra_tools": [
+      {
+        "tool": "similar_cases",
+        "params": {
+          "max_per_relation": 20
+        },
+        "reason": "to determine if additional related cases exist that could indicate a broader fraud pattern",
+        "detector": "similar_cases",
+        "used_params": {
+          "max_per_relation": 20
+        },
+        "result": "2 related closed cases",
+        "changed_the_finding": false
+      }
+    ]
+  },
+  "HHG-008": {
+    "stats": {
+      "tool_calls": 15,
+      "tokens": 3721,
+      "latency_s": 18.0
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.97,
+    "extra_tools": []
+  },
+  "HHG-009": {
+    "stats": {
+      "tool_calls": 13,
+      "tokens": 3862,
+      "latency_s": 32.9
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.97,
+    "extra_tools": [
+      {
+        "tool": "recurring_check",
+        "params": {
+          "abs_tol": 10.0,
+          "rel_tol": 0.25
+        },
+        "reason": "looser tolerance may reveal a subscription pattern for the $30.02 amount",
+        "detector": "recurring",
+        "used_params": {
+          "abs_tol": 10.0,
+          "rel_tol": 0.25
+        },
+        "result": "12 similar prior charges, not monthly",
+        "changed_the_finding": false
+      }
+    ]
+  },
+  "HHG-011": {
+    "stats": {
+      "tool_calls": 15,
+      "tokens": 3574,
+      "latency_s": 28.7
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.965,
+    "extra_tools": []
+  },
+  "HHG-004": {
+    "stats": {
+      "tool_calls": 15,
+      "tokens": 3664,
+      "latency_s": 25.6
+    },
+    "problems": [],
+    "verdict": "uncertain",
+    "probability": 0.568,
+    "extra_tools": []
+  }
+}

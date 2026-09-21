@@ -1,0 +1,36 @@
+# From a transaction's device profile: every use of that profile in the window_days before the cutoff (all cards and
+# customers, with amounts, proxy and New/Found status), plus a baseline of the baseline_days before the window.
+CREATE OR REPLACE QUERY device_ring(VERTEX<Transaction> txn, DATETIME cutoff, INT window_days, INT baseline_days)
+FOR GRAPH FraudGraph SYNTAX v2 {
+  TYPEDEF TUPLE<STRING txn_id, STRING card_id, STRING customer_id, DATETIME ts, DOUBLE amount, STRING product_cd,
+                STRING proxy_type, STRING device_status, DOUBLE model_score> Use;
+  MapAccum<STRING, ListAccum<Use>> @@window_uses;
+  MapAccum<STRING, SumAccum<INT>> @@baseline_uses, @@all_prior_uses;
+  MapAccum<STRING, SetAccum<STRING>> @@baseline_card_set;
+  MapAccum<STRING, INT> @@baseline_cards;
+  DATETIME w_start;
+  DATETIME b_start;
+
+  w_start = datetime_sub(cutoff, INTERVAL window_days DAY);
+  b_start = datetime_sub(w_start, INTERVAL baseline_days DAY);
+
+  Seed = {txn};
+  P = SELECT d FROM Seed:s -(FROM_DEVICE)- DeviceProfile:d;
+  U = SELECT t FROM P:d -(FROM_DEVICE:e)- Transaction:t
+      WHERE t.ts < cutoff
+      ACCUM
+        IF t.ts >= w_start THEN
+          @@window_uses += (d.profile -> Use(t.txn_id, t.card_id, t.customer_id, t.ts, t.amount, t.product_cd,
+                                              e.proxy_type, e.device_status, t.model_score))
+        ELSE IF t.ts >= b_start THEN
+          @@baseline_uses += (d.profile -> 1), @@baseline_card_set += (d.profile -> t.card_id)
+        END,
+        @@all_prior_uses += (d.profile -> 1);
+
+  FOREACH (p, cards) IN @@baseline_card_set DO
+    @@baseline_cards += (p -> cards.size());
+  END;
+
+  PRINT w_start AS window_start, @@window_uses AS window_uses, @@baseline_uses AS baseline_uses,
+        @@baseline_cards AS baseline_cards, @@all_prior_uses AS all_prior_uses;
+}

@@ -1,0 +1,112 @@
+# FraudGraph schema. Run with: python scripts/load_data.py schema
+# The graph name "FraudGraph" is replaced with TG_GRAPH by load_data.py.
+#
+# Design notes
+# - IDs are kept exactly as they appear in the dataset (TransactionID "3514030", card "C12382-K1",
+#   region "444.0" as in the case pack text), so every ID the agent cites exists in the data.
+# - Vesta V/C/D/M feature columns are NOT loaded: the case-memory model uses them (model_score).
+# - dist1/dist2 can be empty, so they are STRING (empty = unknown); a numeric attribute would turn empty into 0
+#   or reject the line.
+# - Per-use identity fields (New/Found, proxy, match status, device type) live on the FROM_DEVICE edge, because
+#   the same device profile can be New for one card and Found for another.
+# - Vector attributes for GraphRAG (DocChunk embeddings) are added by a later schema change in the RAG phase.
+
+USE GLOBAL
+
+# ---------- core entities
+CREATE VERTEX Customer (PRIMARY_ID customer_id STRING) WITH primary_id_as_attribute="true"
+
+CREATE VERTEX BankCard (PRIMARY_ID card_id STRING, customer_id STRING, card_type STRING)
+  WITH primary_id_as_attribute="true"
+
+CREATE VERTEX Transaction (
+  PRIMARY_ID txn_id STRING,
+  dt INT,                         # TransactionDT (disguised seconds offset)
+  ts DATETIME,
+  amount DOUBLE,
+  product_cd STRING,
+  channel STRING,                 # in_person | online
+  customer_id STRING,
+  card_id STRING,                 # set by load_card_map (derived card_id rule)
+  card2 STRING, card3 STRING, card4 STRING, card5 STRING, card6 STRING,
+  addr1 STRING, addr2 STRING, dist1 STRING, dist2 STRING,
+  p_email STRING, r_email STRING,
+  risk_score DOUBLE,              # bank model, on every txn
+  model_score DOUBLE DEFAULT -1   # case-memory model (raw, NOT prior-corrected); -1 = not scored (Jul-Oct)
+) WITH primary_id_as_attribute="true"
+
+# DeviceInfo | OS (id_30) | browser (id_31) | screen (id_33), e.g.
+# "SM-G935F Build/NRD90M | Android 7.0 | chrome 62.0 for android | 1920x1080"
+CREATE VERTEX DeviceProfile (PRIMARY_ID profile STRING, device_info STRING, os STRING, browser STRING, screen STRING)
+  WITH primary_id_as_attribute="true"
+
+CREATE VERTEX EmailDomain (PRIMARY_ID domain STRING) WITH primary_id_as_attribute="true"
+
+CREATE VERTEX BillingRegion (PRIMARY_ID region STRING) WITH primary_id_as_attribute="true"   # addr1
+
+# ---------- bank history and the exam
+CREATE VERTEX ClosedCase (
+  PRIMARY_ID case_id STRING,
+  customer_id STRING, card_id STRING,
+  opened_at DATETIME, closed_at DATETIME,
+  outcome STRING,                 # confirmed_fraud | cleared
+  pattern STRING,
+  first_fraud_txn_id STRING,
+  n_txns INT, exposure_usd DOUBLE,
+  actions_taken STRING,           # pipe-separated policy actions
+  report_filed STRING,            # Yes | No
+  analyst_notes STRING
+) WITH primary_id_as_attribute="true"
+
+CREATE VERTEX Alert (             # one row of case_pack.csv
+  PRIMARY_ID alert_id STRING,     # HHG-0xx
+  opened_at DATETIME,
+  trigger_type STRING, trigger_text STRING,
+  flagged_txn_id STRING, card_id STRING, customer_id STRING,
+  risk_score STRING               # empty for non-risk-score triggers
+) WITH primary_id_as_attribute="true"
+
+# The agent's own case memory: written by run_cases.py, retrieved by later investigations.
+CREATE VERTEX InvestigationCase (
+  PRIMARY_ID case_id STRING,      # graph_case_id in the answer file
+  alert_id STRING,
+  created_at DATETIME,
+  status STRING, verdict STRING, fraud_probability DOUBLE,
+  pattern STRING, pattern_description STRING,
+  exposure_usd DOUBLE,
+  sar_filed BOOL,
+  final_actions STRING,           # pipe-separated
+  summary STRING
+) WITH primary_id_as_attribute="true"
+
+# ---------- edges
+CREATE UNDIRECTED EDGE OWNS (FROM Customer, TO BankCard)
+CREATE UNDIRECTED EDGE MADE (FROM BankCard, TO Transaction)
+CREATE DIRECTED EDGE NEXT (FROM Transaction, TO Transaction, gap_s INT) WITH REVERSE_EDGE="PREV"   # per card, by ts
+CREATE UNDIRECTED EDGE FROM_DEVICE (FROM Transaction, TO DeviceProfile,
+  device_type STRING,             # mobile | desktop
+  device_status STRING,           # id_15: New | Found | Unknown
+  proxy_type STRING,              # id_23: IP_PROXY:TRANSPARENT | ANONYMOUS | HIDDEN ("proxy" is a GSQL keyword)
+  match_status STRING)            # id_34
+CREATE UNDIRECTED EDGE PURCHASER_EMAIL (FROM Transaction, TO EmailDomain)
+CREATE UNDIRECTED EDGE RECIPIENT_EMAIL (FROM Transaction, TO EmailDomain)
+CREATE UNDIRECTED EDGE BILLED_IN (FROM Transaction, TO BillingRegion, country STRING)   # country = addr2
+
+CREATE UNDIRECTED EDGE INVOLVES (FROM ClosedCase, TO Transaction)
+CREATE UNDIRECTED EDGE ON_CARD (FROM ClosedCase, TO BankCard)
+CREATE UNDIRECTED EDGE CONNECTED_TO (FROM ClosedCase, TO BankCard)
+
+CREATE UNDIRECTED EDGE FLAGS (FROM Alert, TO Transaction)
+CREATE UNDIRECTED EDGE ALERT_ON_CARD (FROM Alert, TO BankCard)
+
+CREATE UNDIRECTED EDGE INVESTIGATES (FROM InvestigationCase, TO Alert)
+CREATE UNDIRECTED EDGE CASE_TXN (FROM InvestigationCase, TO Transaction)
+CREATE UNDIRECTED EDGE CASE_CARD (FROM InvestigationCase, TO BankCard, role STRING)   # primary | connected
+CREATE UNDIRECTED EDGE CASE_DEVICE (FROM InvestigationCase, TO DeviceProfile)
+CREATE UNDIRECTED EDGE SIMILAR_TO (FROM InvestigationCase, TO ClosedCase, score DOUBLE)
+
+CREATE GRAPH FraudGraph (Customer, BankCard, Transaction, DeviceProfile, EmailDomain, BillingRegion,
+  ClosedCase, Alert, InvestigationCase,
+  OWNS, MADE, NEXT, FROM_DEVICE, PURCHASER_EMAIL, RECIPIENT_EMAIL, BILLED_IN,
+  INVOLVES, ON_CARD, CONNECTED_TO, FLAGS, ALERT_ON_CARD,
+  INVESTIGATES, CASE_TXN, CASE_CARD, CASE_DEVICE, SIMILAR_TO)

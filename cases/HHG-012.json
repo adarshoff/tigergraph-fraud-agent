@@ -1,0 +1,89 @@
+{
+  "case_id": "HHG-012",
+  "case": {
+    "status": "closed_legitimate",
+    "verdict": "legitimate",
+    "fraud_probability": 0.03,
+    "pattern": "none",
+    "pattern_description": "",
+    "affected_txn_ids": [],
+    "first_suspicious_txn_id": "",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 0.0,
+    "evidence": [
+      {
+        "claim": "Closed cases before 2016-12-18: 2 on this card, 0 naming it as connected, 0 on other cards of C05876, 0 involving the same device profile",
+        "source": "graph",
+        "ref": "query:similar_cases(txn=3553342)",
+        "entity_ids": [
+          "CC-2370",
+          "CC-0003"
+        ]
+      },
+      {
+        "claim": "Episode of 1 transactions on C05876-K2 from 2016-12-18 04:00:31, total $30.91 (reasons: ['flagged'])",
+        "source": "graph",
+        "ref": "query:episode(txn=3553342, hours=48, min_prob=0.3)",
+        "entity_ids": [
+          "3553342"
+        ]
+      },
+      {
+        "claim": "Extra check requested by the agent: similar_cases({'max_per_relation': 20}) because to determine if additional related cases exist that could indicate a broader fraud pattern Result: 2 related closed cases This did not change the finding.",
+        "source": "graph",
+        "ref": "llm_tool:similar_cases",
+        "entity_ids": []
+      },
+      {
+        "claim": "Out\u2011of\u2011region use is not considered suspicious because the card has prior activity in region\u202f494.0 and the purchase fits a normal travel pattern.",
+        "source": "document",
+        "ref": "rag:pattern:4",
+        "entity_ids": []
+      },
+      {
+        "claim": "Policy\u202fR3 directs that a confirmed legitimate transaction be closed with CLOSE_NO_FRAUD.",
+        "source": "document",
+        "ref": "rag:policy:R3",
+        "entity_ids": []
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-2370",
+      "CC-0003"
+    ],
+    "summary": "Transaction 3553342 ($30.91, in\u2011person, product W) on 2016-12-18 was flagged but matches the cardholder\u2019s historic pattern: same product, amount band, and region usage. Four independent evidence pieces give a fraud probability of 0.03, well below the 0.15 threshold, so the case is closed with action CLOSE_NO_FRAUD and no report filed.",
+    "written_to_graph": true,
+    "graph_case_id": "CASE-2016-012"
+  },
+  "evidence_requests": [],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CLOSE_NO_FRAUD",
+        "route": "auto",
+        "reason": "Section 6: probability 0.01 <= 0.15 with 4 independent legitimate signals (profile_fits, region_known, prior_cleared, model_low)"
+      }
+    ],
+    "final": [
+      {
+        "action": "CLOSE_NO_FRAUD",
+        "route": "auto",
+        "reason": "Section 6: probability 0.01 <= 0.15 with 4 independent legitimate signals (profile_fits, region_known, prior_cleared, model_low)"
+      }
+    ],
+    "what_changed": "nothing"
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a: no confirmed or strongly suspected fraud, so no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Stopped: probability 0.03 <= 0.15 supported by 4 independent pieces of evidence (section 6); contacting the customer would not change the decision.",
+  "tool_calls": 14,
+  "tokens": 3985,
+  "latency_s": 10.7
+}

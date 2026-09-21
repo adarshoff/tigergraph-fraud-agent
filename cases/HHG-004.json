@@ -1,0 +1,137 @@
+{
+  "case_id": "HHG-004",
+  "case": {
+    "status": "escalated",
+    "verdict": "uncertain",
+    "fraud_probability": 0.568,
+    "pattern": "none",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3583227"
+    ],
+    "first_suspicious_txn_id": "3583227",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 128.33,
+    "evidence": [
+      {
+        "claim": "Before the flagged transaction C08106-K1 had 209 transactions: 100.0% with product C, 2.9% in the amount band of $128.33, 96.7% in region (none)",
+        "source": "graph",
+        "ref": "query:card_profile(card=C08106-K1)",
+        "entity_ids": [
+          "C08106-K1"
+        ]
+      },
+      {
+        "claim": "Flagged transaction came from ' |  | firefox 47.0 | ', identity status New, proxy none; that profile was used 0 times on C08106-K1 before",
+        "source": "graph",
+        "ref": "query:card_profile(card=C08106-K1)",
+        "entity_ids": [
+          "3583227"
+        ]
+      },
+      {
+        "claim": "Closed cases before 2016-12-29: 4 on this card, 0 naming it as connected, 0 on other cards of C08106, 0 involving the same device profile",
+        "source": "graph",
+        "ref": "query:similar_cases(txn=3583227)",
+        "entity_ids": [
+          "CC-3778",
+          "CC-2121",
+          "CC-1736",
+          "CC-0696"
+        ]
+      },
+      {
+        "claim": "Episode of 1 transactions on C08106-K1 from 2016-12-29 01:53:54, total $128.33 (reasons: ['flagged'])",
+        "source": "graph",
+        "ref": "query:episode(txn=3583227, hours=48, min_prob=0.3)",
+        "entity_ids": [
+          "3583227"
+        ]
+      },
+      {
+        "claim": "No reply within 24 hours (rule: the evidence is between the deny and confirm thresholds).",
+        "source": "customer",
+        "ref": "evidence_request:customer_validation",
+        "entity_ids": []
+      },
+      {
+        "claim": "A single unusual online purchase without supporting history triggers verification under pattern 2 and the corresponding R1\u2011R4 policy.",
+        "source": "document",
+        "ref": "rag:pattern:2",
+        "entity_ids": []
+      },
+      {
+        "claim": "The MONITOR_CARD action is applied according to the defined actions in policy section 1.",
+        "source": "document",
+        "ref": "rag:policy:section:1",
+        "entity_ids": []
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-3778",
+      "CC-2121",
+      "CC-1736",
+      "CC-0696"
+    ],
+    "summary": "The $128.33 online purchase on 2016-12-29 was flagged as potentially fraudulent. The model assigns a 0.57 probability of fraud with no clear pattern, so the case remains open. Actions taken are to create a case, monitor the card for 72 hours, and escalate to an analyst. No regulatory report is required at this stage. Uncertainty: The decision could change if the customer confirms the charge as legitimate or provides additional evidence that the device profile is authorized.",
+    "written_to_graph": true,
+    "graph_case_id": "CASE-2016-004"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 3,
+      "assumed_response": "No reply within 24 hours (rule: the evidence is between the deny and confirm thresholds)."
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1: probability 0.57 < 0.70 on weak evidence; verify before blocking"
+      },
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: customer disputes a charge"
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R8: verdict uncertain; evidence conflicts"
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: case stays open with the evidence attached"
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "R4: raise monitoring for 72 hours; the disputed charge has already cleared, so there is no pending authorization to decline"
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R4/R8: verdict uncertain; evidence conflicts"
+      }
+    ],
+    "what_changed": "No reply within 24 h: the card monitored (R4); handed to an analyst (R8)."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a: no confirmed or strongly suspected fraud, so no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Further steps are unlikely to change the decision before the customer or an analyst responds; the case stays open under R4 and is escalated (R8).",
+  "tool_calls": 15,
+  "tokens": 3664,
+  "latency_s": 25.6
+}

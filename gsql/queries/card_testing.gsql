@@ -1,0 +1,23 @@
+# Card testing (R5): min_n or more online authorizations under small_max within window_min minutes on one card,
+# and the larger online purchases that follow within follow_hours (first 20 by time, in @follow).
+CREATE OR REPLACE QUERY card_testing(VERTEX<BankCard> card, DATETIME since, DATETIME cutoff, DOUBLE small_max,
+                                     INT window_min, INT min_n, INT follow_hours) FOR GRAPH FraudGraph SYNTAX v2 {
+  TYPEDEF TUPLE<STRING txn_id, DATETIME ts, DOUBLE amount, STRING product_cd> Tx;
+  OrAccum @cand;
+  SetAccum<STRING> @group;
+  HeapAccum<Tx>(20, ts ASC) @follow;
+
+  Start = {card};
+  C = SELECT t FROM Start:c -(MADE)- Transaction:t
+      WHERE t.ts >= since AND t.ts < cutoff AND t.channel == "online" AND t.amount < small_max
+      POST-ACCUM t.@cand = TRUE;
+  G = SELECT t FROM C:t -(MADE)- BankCard:k -(MADE)- Transaction:o
+      WHERE o.@cand AND datetime_diff(o.ts, t.ts) >= 0 AND datetime_diff(o.ts, t.ts) <= window_min * 60
+      ACCUM t.@group += o.txn_id
+      HAVING t.@group.size() >= min_n;
+  F = SELECT t FROM G:t -(MADE)- BankCard:k -(MADE)- Transaction:o
+      WHERE o.ts < cutoff AND o.channel == "online" AND o.amount >= small_max
+            AND datetime_diff(o.ts, t.ts) > 0 AND datetime_diff(o.ts, t.ts) <= follow_hours * 3600
+      ACCUM t.@follow += Tx(o.txn_id, o.ts, o.amount, o.product_cd);
+  PRINT C, G;
+}

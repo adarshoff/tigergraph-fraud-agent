@@ -1,0 +1,14 @@
+# The card's transactions within +-hours of a timestamp (and before the cutoff), with model_score and device use
+# (profile, identity DeviceType mobile/desktop, New/Found status, proxy).
+CREATE OR REPLACE QUERY card_window(VERTEX<BankCard> card, DATETIME center, DOUBLE hours, DATETIME cutoff)
+FOR GRAPH FraudGraph SYNTAX v2 {
+  SetAccum<STRING> @device, @proxy, @device_status, @device_type;
+
+  Start = {card};
+  T = SELECT t FROM Start:c -(MADE)- Transaction:t
+      WHERE t.ts < cutoff AND abs(datetime_diff(t.ts, center)) <= hours * 3600;
+  X = SELECT t FROM T:t -(FROM_DEVICE:e)- DeviceProfile:d
+      ACCUM t.@device += d.profile, t.@proxy += e.proxy_type, t.@device_status += e.device_status,
+            t.@device_type += e.device_type;
+  PRINT T;
+}

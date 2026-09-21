@@ -1,0 +1,125 @@
+# FraudGraph loading jobs. Created by: python scripts/load_data.py jobs
+#
+# TigerGraph parses the CSVs itself; Python never holds the 708 MB file in memory. Each job declares one
+# file variable f, which load_data.py fills either
+#   - server-side:  RUN LOADING JOB <job> USING f="<path on the TigerGraph server>"   (Community Edition)
+#   - streamed:     the file is posted in ~32 MB line-aligned chunks to the /ddl endpoint (Savanna)
+# Columns are positional ($N) so the same job works in both modes: posted chunks carry no header, and the
+# header line of a server-side file is skipped by the WHERE $0 != "<first header name>" guard.
+# Positions were generated from the real headers; load_data.py asserts the headers still match before loading.
+# In a LOAD with several TO targets, WHERE binds to ONE target only, so every target carries its own WHERE.
+#
+# transactions.csv: $0 TransactionID, $1 TransactionDT, $2 TransactionAmt, $3 ProductCD, $4 card1 ... $9 card6,
+#   $10 addr1, $11 addr2, $12 dist1, $13 dist2, $14 P_emaildomain, $15 R_emaildomain, $16-$29 C1-C14,
+#   $30-$44 D1-D15, $45-$53 M1-M9, $54-$392 V1-V339 (C/D/M/V not loaded; the model uses them), $393 customer_id,
+#   $394 ts, $395 channel, $396 risk_score
+# identity.csv: $0 TransactionID, $k id_k (k = 1..38), $39 DeviceType, $40 DeviceInfo
+# Derived files are written by load_data.py prepare (derived/):
+#   txn_card.csv      TransactionID, customer_id, card_id, card_type      (card_id rule, see CLAUDE.md finding 1)
+#   txn_next.csv      from_txn, to_txn, gap_s                              (per card, ordered by ts)
+#   model_scores.csv  TransactionID, model_score                           (Nov-Dec, raw case-memory model)
+
+USE GRAPH FraudGraph
+
+# ---------- transactions.csv -> Transaction, Customer, BillingRegion, EmailDomain
+CREATE LOADING JOB load_transactions FOR GRAPH FraudGraph {
+  DEFINE FILENAME f;
+
+  # 21 values = primary id + 20 attributes in schema order; card_id and model_score are left to other jobs (_).
+  LOAD f
+    TO VERTEX Transaction VALUES ($0, $1, $394, $2, $3, $395, $393, _, $5, $6, $7, $8, $9, $10, $11, $12, $13,
+      $14, $15, $396, _) WHERE $0 != "TransactionID",
+    TO VERTEX Customer VALUES ($393) WHERE $0 != "TransactionID"
+    USING SEPARATOR=",", HEADER="false", EOL="\n";
+
+  LOAD f TO EDGE BILLED_IN VALUES ($0, $10, $11)
+    WHERE $0 != "TransactionID" AND $10 != ""
+    USING SEPARATOR=",", HEADER="false", EOL="\n";
+
+  LOAD f TO EDGE PURCHASER_EMAIL VALUES ($0, $14)
+    WHERE $0 != "TransactionID" AND $14 != ""
+    USING SEPARATOR=",", HEADER="false", EOL="\n";
+
+  LOAD f TO EDGE RECIPIENT_EMAIL VALUES ($0, $15)
+    WHERE $0 != "TransactionID" AND $15 != ""
+    USING SEPARATOR=",", HEADER="false", EOL="\n";
+}
+
+# ---------- identity.csv -> DeviceProfile, FROM_DEVICE (online txns only)
+CREATE LOADING JOB load_identity FOR GRAPH FraudGraph {
+  DEFINE FILENAME f;
+
+  LOAD f
+    TO VERTEX DeviceProfile VALUES (gsql_concat($40, " | ", $30, " | ", $31, " | ", $33), $40, $30, $31, $33) WHERE $0 != "TransactionID" AND ($40 != "" OR $30 != "" OR $31 != "" OR $33 != ""),
+    TO EDGE FROM_DEVICE VALUES ($0, gsql_concat($40, " | ", $30, " | ", $31, " | ", $33), $39, $15, $23, $34) WHERE $0 != "TransactionID" AND ($40 != "" OR $30 != "" OR $31 != "" OR $33 != "")
+    USING SEPARATOR=",", HEADER="false", EOL="\n";
+}
+
+# ---------- derived/txn_card.csv -> BankCard, OWNS, MADE, Transaction.card_id
+CREATE LOADING JOB load_card_map FOR GRAPH FraudGraph {
+  DEFINE FILENAME f;
+
+  LOAD f
+    TO VERTEX Customer VALUES ($1) WHERE $0 != "TransactionID",
+    TO VERTEX BankCard VALUES ($2, $1, $3) WHERE $0 != "TransactionID",
+    TO EDGE OWNS VALUES ($1, $2) WHERE $0 != "TransactionID",
+    TO EDGE MADE VALUES ($2, $0) WHERE $0 != "TransactionID",
+    TO VERTEX Transaction VALUES ($0, _, _, _, _, _, _, $2, _, _, _, _, _, _, _, _, _, _, _, _, _) WHERE $0 != "TransactionID"
+    USING SEPARATOR=",", HEADER="false", EOL="\n";
+}
+
+# ---------- derived/txn_next.csv -> NEXT (and reverse PREV)
+CREATE LOADING JOB load_next FOR GRAPH FraudGraph {
+  DEFINE FILENAME f;
+
+  LOAD f TO EDGE NEXT VALUES ($0, $1, $2)
+    WHERE $0 != "from_txn"
+    USING SEPARATOR=",", HEADER="false", EOL="\n";
+}
+
+# ---------- derived/model_scores.csv -> Transaction.model_score (other attributes untouched)
+CREATE LOADING JOB load_model_scores FOR GRAPH FraudGraph {
+  DEFINE FILENAME f;
+
+  LOAD f
+    TO VERTEX Transaction VALUES ($0, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, $1)
+    WHERE $0 != "TransactionID"
+    USING SEPARATOR=",", HEADER="false", EOL="\n";
+}
+
+# ---------- closed_cases_history.csv -> ClosedCase, ON_CARD, INVOLVES, CONNECTED_TO
+# $0 case_id, $1 customer_id, $2 card_id, $3 opened_at, $4 closed_at, $5 outcome, $6 pattern,
+# $7 first_fraud_txn_id, $8 txn_ids (pipe list), $9 n_txns, $10 exposure_usd, $11 connected_card_ids (pipe list),
+# $12 actions_taken, $13 report_filed, $14 analyst_notes (quoted, contains commas)
+CREATE LOADING JOB load_closed_cases FOR GRAPH FraudGraph {
+  DEFINE FILENAME f;
+
+  LOAD f
+    TO VERTEX ClosedCase VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $9, $10, $12, $13, $14) WHERE $0 != "case_id",
+    TO EDGE ON_CARD VALUES ($0, $2) WHERE $0 != "case_id"
+    USING SEPARATOR=",", HEADER="false", QUOTE="double", EOL="\n";
+
+  LOAD f TO TEMP_TABLE cc_txn (case_id, txn_id) VALUES ($0, flatten($8, "|", 1))
+    WHERE $0 != "case_id" AND $8 != ""
+    USING SEPARATOR=",", HEADER="false", QUOTE="double", EOL="\n";
+
+  LOAD f TO TEMP_TABLE cc_conn (case_id, card_id) VALUES ($0, flatten($11, "|", 1))
+    WHERE $0 != "case_id" AND $11 != ""
+    USING SEPARATOR=",", HEADER="false", QUOTE="double", EOL="\n";
+
+  LOAD TEMP_TABLE cc_txn TO EDGE INVOLVES VALUES ($"case_id", $"txn_id");
+  LOAD TEMP_TABLE cc_conn TO EDGE CONNECTED_TO VALUES ($"case_id", $"card_id");
+}
+
+# ---------- case_pack.csv -> Alert, FLAGS, ALERT_ON_CARD
+# $0 case_id, $1 opened_at, $2 trigger_type, $3 trigger_text (quoted), $4 flagged_txn_id, $5 card_id,
+# $6 customer_id, $7 risk_score (empty unless trigger_type = risk_score)
+CREATE LOADING JOB load_case_pack FOR GRAPH FraudGraph {
+  DEFINE FILENAME f;
+
+  LOAD f
+    TO VERTEX Alert VALUES ($0, $1, $2, $3, $4, $5, $6, $7) WHERE $0 != "case_id",
+    TO EDGE FLAGS VALUES ($0, $4) WHERE $0 != "case_id",
+    TO EDGE ALERT_ON_CARD VALUES ($0, $5) WHERE $0 != "case_id"
+    USING SEPARATOR=",", HEADER="false", QUOTE="double", EOL="\n";
+}

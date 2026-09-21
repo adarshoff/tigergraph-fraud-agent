@@ -1,0 +1,36 @@
+# Trip vs clone: prior use of the flagged transaction's billing region on its card, the card's activity in OTHER
+# regions within +-hours of it (a clone shows home activity at the same time), and activity in the same region
+# within +-trip_days (several days in one new region is a trip).
+CREATE OR REPLACE QUERY region_check(VERTEX<Transaction> txn, DATETIME cutoff, DOUBLE hours, INT trip_days)
+FOR GRAPH FraudGraph SYNTAX v2 {
+  TYPEDEF TUPLE<STRING txn_id, DATETIME ts, DOUBLE amount, STRING product_cd, STRING channel, STRING addr1> Tx;
+  SumAccum<INT> @@card_prior_n, @@region_prior_n;
+  MinAccum<DATETIME> @@region_first;
+  MaxAccum<DATETIME> @@region_last;
+  SetAccum<STRING> @@region_prior_days;
+  MapAccum<STRING, SumAccum<INT>> @@prior_regions;
+  ListAccum<Tx> @@elsewhere_near, @@same_region_near;
+
+  Seed = {txn};
+  X = SELECT o FROM Seed:s -(MADE)- BankCard:k -(MADE)- Transaction:o
+      WHERE o.ts < cutoff AND o != s
+      ACCUM
+        IF o.ts < s.ts THEN
+          @@card_prior_n += 1, @@prior_regions += (o.addr1 -> 1)
+        END,
+        IF o.ts < s.ts AND o.addr1 == s.addr1 THEN
+          @@region_prior_n += 1, @@region_first += o.ts, @@region_last += o.ts,
+          @@region_prior_days += datetime_format(o.ts, "%Y-%m-%d")
+        END,
+        IF o.addr1 != s.addr1 AND abs(datetime_diff(o.ts, s.ts)) <= hours * 3600 THEN
+          @@elsewhere_near += Tx(o.txn_id, o.ts, o.amount, o.product_cd, o.channel, o.addr1)
+        END,
+        IF o.addr1 == s.addr1 AND abs(datetime_diff(o.ts, s.ts)) <= trip_days * 86400 THEN
+          @@same_region_near += Tx(o.txn_id, o.ts, o.amount, o.product_cd, o.channel, o.addr1)
+        END;
+
+  PRINT Seed, @@card_prior_n AS card_prior_n, @@region_prior_n AS region_prior_n,
+        @@region_first AS region_first, @@region_last AS region_last,
+        @@region_prior_days.size() AS region_prior_days, @@prior_regions.size() AS card_prior_region_count,
+        @@elsewhere_near AS elsewhere_near, @@same_region_near AS same_region_near;
+}

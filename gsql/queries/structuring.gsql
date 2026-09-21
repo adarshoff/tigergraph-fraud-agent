@@ -1,0 +1,17 @@
+# Structuring: min_n or more online transactions on one card within window_min minutes, each in [lo, hi).
+# C = all candidate transactions; G = candidates that start a qualifying group (@group = the group's txn ids).
+CREATE OR REPLACE QUERY structuring(VERTEX<BankCard> card, DATETIME since, DATETIME cutoff, DOUBLE lo, DOUBLE hi,
+                                    INT window_min, INT min_n) FOR GRAPH FraudGraph SYNTAX v2 {
+  OrAccum @cand;
+  SetAccum<STRING> @group;
+
+  Start = {card};
+  C = SELECT t FROM Start:c -(MADE)- Transaction:t
+      WHERE t.ts >= since AND t.ts < cutoff AND t.channel == "online" AND t.amount >= lo AND t.amount < hi
+      POST-ACCUM t.@cand = TRUE;
+  G = SELECT t FROM C:t -(MADE)- BankCard:k -(MADE)- Transaction:o
+      WHERE o.@cand AND datetime_diff(o.ts, t.ts) >= 0 AND datetime_diff(o.ts, t.ts) <= window_min * 60
+      ACCUM t.@group += o.txn_id
+      HAVING t.@group.size() >= min_n;
+  PRINT C, G;
+}

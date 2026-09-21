@@ -1,0 +1,34 @@
+# Fraud episode around the flagged transaction. Members:
+#   - the flagged transaction
+#   - card transactions within +-hours whose PRIOR-CORRECTED model score >= min_prob
+#     (p_true = r*p / (1 - p + r*p), r = negative-sampling rate of the case-memory model)
+#   - card transactions within +-hours that used a ring device profile (ring_profiles)
+#   - detector hits passed in as seed_txns (structuring / card testing / ring uses on other cards)
+# All before the cutoff. @why says why each member is in. Exposure = sum of |amount|.
+CREATE OR REPLACE QUERY episode(VERTEX<Transaction> txn, DATETIME cutoff, DOUBLE hours, DOUBLE prior_r,
+                                DOUBLE min_prob, SET<STRING> ring_profiles, SET<STRING> seed_txns)
+FOR GRAPH FraudGraph SYNTAX v2 {
+  SetAccum<STRING> @why, @device;
+  SumAccum<DOUBLE> @@exposure;
+  MinAccum<DATETIME> @@first_ts;
+
+  Seed = {txn};
+  W = SELECT o FROM Seed:s -(MADE)- BankCard:k -(MADE)- Transaction:o
+      WHERE o.ts < cutoff AND abs(datetime_diff(o.ts, s.ts)) <= hours * 3600;
+  S = to_vertex_set(seed_txns, "Transaction");
+  S = SELECT o FROM S:o WHERE o.ts < cutoff ACCUM o.@why += "detector";
+  W = W UNION S;
+  X = SELECT o FROM W:o -(FROM_DEVICE)- DeviceProfile:d
+      ACCUM o.@device += d.profile,
+            IF ring_profiles.contains(d.profile) THEN o.@why += "ring_device" END;
+  W = SELECT o FROM W:o
+      POST-ACCUM
+        IF o.model_score >= 0 AND o.model_score < 1
+           AND prior_r * o.model_score / (1 - o.model_score + prior_r * o.model_score) >= min_prob THEN
+          o.@why += "high_score"
+        END,
+        IF o == txn THEN o.@why += "flagged" END;
+  E = SELECT o FROM W:o WHERE o.@why.size() > 0
+      ACCUM @@exposure += abs(o.amount), @@first_ts += o.ts;
+  PRINT E, @@exposure AS exposure, @@first_ts AS first_ts;
+}

@@ -1,0 +1,41 @@
+# Card history summary before the cutoff: counts by channel / product / region / email / amount band,
+# amount stats, devices (with New/Found status and proxy use).
+CREATE OR REPLACE QUERY card_profile(VERTEX<BankCard> card, DATETIME cutoff) FOR GRAPH FraudGraph SYNTAX v2 {
+  SumAccum<INT> @@n;
+  SumAccum<DOUBLE> @@amt_sum, @@amt_sq;
+  MinAccum<DOUBLE> @@amt_min;
+  MaxAccum<DOUBLE> @@amt_max;
+  MinAccum<DATETIME> @@first_ts;
+  MaxAccum<DATETIME> @@last_ts;
+  MapAccum<STRING, SumAccum<INT>> @@by_channel, @@by_product, @@by_region, @@by_email, @@by_amount_band;
+  MapAccum<STRING, SumAccum<INT>> @@by_device, @@by_proxy, @@by_device_status;
+  MapAccum<STRING, SumAccum<DOUBLE>> @@amt_by_product;
+
+  Start = {card};
+  T = SELECT t FROM Start:c -(MADE)- Transaction:t
+      WHERE t.ts < cutoff
+      ACCUM @@n += 1, @@amt_sum += t.amount, @@amt_sq += t.amount * t.amount,
+            @@amt_min += t.amount, @@amt_max += t.amount,
+            @@first_ts += t.ts, @@last_ts += t.ts,
+            @@by_channel += (t.channel -> 1), @@by_product += (t.product_cd -> 1),
+            @@by_region += (t.addr1 -> 1), @@by_email += (t.p_email -> 1),
+            @@amt_by_product += (t.product_cd -> t.amount),
+            IF t.amount < 5 THEN @@by_amount_band += ("a_lt5" -> 1)
+            ELSE IF t.amount < 50 THEN @@by_amount_band += ("b_5_50" -> 1)
+            ELSE IF t.amount < 100 THEN @@by_amount_band += ("c_50_100" -> 1)
+            ELSE IF t.amount < 250 THEN @@by_amount_band += ("d_100_250" -> 1)
+            ELSE IF t.amount < 500 THEN @@by_amount_band += ("e_250_500" -> 1)
+            ELSE IF t.amount < 1000 THEN @@by_amount_band += ("f_500_1000" -> 1)
+            ELSE @@by_amount_band += ("g_ge1000" -> 1)
+            END;
+
+  D = SELECT d FROM T:t -(FROM_DEVICE:e)- DeviceProfile:d
+      ACCUM @@by_device += (d.profile -> 1), @@by_proxy += (e.proxy_type -> 1),
+            @@by_device_status += (e.device_status -> 1);
+
+  PRINT @@n AS n, @@amt_sum AS amt_sum, @@amt_sq AS amt_sq, @@amt_min AS amt_min, @@amt_max AS amt_max,
+        @@first_ts AS first_ts, @@last_ts AS last_ts,
+        @@by_channel AS by_channel, @@by_product AS by_product, @@by_region AS by_region, @@by_email AS by_email,
+        @@by_amount_band AS by_amount_band, @@amt_by_product AS amt_by_product,
+        @@by_device AS by_device, @@by_proxy AS by_proxy, @@by_device_status AS by_device_status;
+}
