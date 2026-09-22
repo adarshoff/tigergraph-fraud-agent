@@ -16,6 +16,19 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from agent.answer_writer import Dataset, build_answer, validate, write_answer
+
+
+def merge_json(path, new_rows):
+    """A partial run (--only) must not wipe the cases it did not run: merge into what is already there."""
+    old = {}
+    if path.exists():
+        try:
+            old = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            old = {}
+    old.update(new_rows)
+    path.write_text(json.dumps(old, indent=2, default=str), encoding="utf-8")
+    return len(old)
 from agent.detectors import load_case_pack
 from agent.graph_workflow import build_workflow
 from agent.llm import get_writer
@@ -28,6 +41,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", help="comma-separated case ids")
     ap.add_argument("--direct", action="store_true", help="use pyTigerGraph directly instead of the MCP server")
+    ap.add_argument("--findings-only", action="store_true",
+                    help="rebuild derived/case_findings.json and run_summary.json from the graph without "
+                         "rewriting the answer files or calling the LLM")
     args = ap.parse_args()
 
     if args.direct:
@@ -39,7 +55,12 @@ def main():
         tools = MCPGraphTools()
         transport = f"TigerGraph MCP ({len(tools.tool_names)} tools)"
 
-    writer = get_writer()
+    if args.findings_only:
+        # the findings are deterministic graph work; the LLM only writes prose, so leave it out entirely
+        from agent.llm import TemplateWriter
+        writer = TemplateWriter()
+    else:
+        writer = get_writer()
     rag = RagIndex(tools)
     app = build_workflow(tools, Calibration(), writer, rag)
     cases = sorted(load_case_pack(), key=lambda c: c.opened_at)        # process in opened_at order
@@ -52,7 +73,7 @@ def main():
     for ctx in cases:
         print(f"{ctx.case_id} ({ctx.opened_at}, {ctx.trigger_type})")
         tools.reset()
-        tokens0 = writer.tokens
+        tokens0, fallbacks0 = writer.tokens, getattr(writer, "fallbacks", 0)
         t0 = time.time()
         state = app.invoke({"ctx": ctx})
         d = state["decision"]
@@ -60,16 +81,25 @@ def main():
                    "card_id": ctx.card_id, "customer_id": ctx.customer_id, "flagged_txn_id": ctx.flagged_txn_id,
                    "flagged": ctx.flagged}
         stats = {"tool_calls": tools.tool_calls, "tokens": writer.tokens - tokens0,
-                 "latency_s": round(time.time() - t0, 1)}
+                 "latency_s": round(time.time() - t0, 1),
+                 "llm_fallbacks": getattr(writer, "fallbacks", 0) - fallbacks0}
         ans = build_answer(payload, d, state["findings"], state["summary"], state["narrative"],
                            state["graph_case_id"], stats, state.get("uncertainty", ""),
                            state.get("llm_evidence", []), state.get("extras", []))
+        if args.findings_only:
+            # the answer file on disk stays as the real run wrote it; keep its recorded stats too
+            on_disk = json.loads((ROOT / "cases" / f"{ctx.case_id}.json").read_text(encoding="utf-8"))
+            stats = {k: on_disk[k] for k in ("tool_calls", "tokens", "latency_s")} | {"llm_fallbacks": 0}
+            ans = on_disk
         problems[ctx.case_id] = validate(ans, data)
-        write_answer(ans)
+        if not args.findings_only:
+            write_answer(ans)
         results[ctx.case_id] = {"decision": d, "stats": stats, "problems": problems[ctx.case_id],
-                                "extras": state.get("extras", [])}
+                                "extras": state.get("extras", []), "findings": state["findings"],
+                                "rag": state.get("rag", {})}
         print(f"  -> {d.verdict} p={d.fraud_probability:.2f} {d.pattern} | "
-              f"{stats['tool_calls']} tool calls, {stats['tokens']} tokens, {stats['latency_s']}s | "
+              f"{stats['tool_calls']} tool calls, {stats['tokens']} tokens, {stats['latency_s']}s"
+              f"{', ' + str(stats['llm_fallbacks']) + ' template fallback(s)' if stats['llm_fallbacks'] else ''} | "
               f"{'VALID' if not problems[ctx.case_id] else 'INVALID: ' + '; '.join(problems[ctx.case_id][:3])}\n",
               flush=True)
 
@@ -85,10 +115,24 @@ def main():
     print(f"\n{len(results)} answer files in cases/  |  valid: {len(results) - len(bad)}/{len(results)}")
     for cid, probs in bad.items():
         print(f"  {cid}: " + "; ".join(probs))
-    (ROOT / "derived" / "run_summary.json").write_text(json.dumps(
-        {k: {"stats": v["stats"], "problems": v["problems"], "verdict": v["decision"].verdict,
-             "probability": v["decision"].fraud_probability, "extra_tools": v["extras"]}
-         for k, v in results.items()}, indent=2))
+    # the findings behind these case files, for the UI (api/ reads them; it never recomputes a decision)
+    if args.findings_only:
+        # a findings-only pass never asks the LLM for extra tools, so keep the extras the real run recorded
+        old = json.loads((ROOT / "derived" / "case_findings.json").read_text(encoding="utf-8")) \
+            if (ROOT / "derived" / "case_findings.json").exists() else {}
+        for cid, v in results.items():
+            v["extras"] = old.get(cid, {}).get("extras", [])
+    n_findings = merge_json(ROOT / "derived" / "case_findings.json",
+                            {k: {"findings": v["findings"], "extras": v["extras"],
+                                 "rag": {kind: [{kk: h[kk] for kk in ("chunk_id", "doc_type", "title", "text",
+                                                                      "distance")}
+                                                for h in v["rag"].get(kind, [])] for kind in ("policy", "cases")}}
+                             for k, v in results.items()})
+    n_summary = merge_json(ROOT / "derived" / "run_summary.json",
+                           {k: {"stats": v["stats"], "problems": v["problems"], "verdict": v["decision"].verdict,
+                                "probability": v["decision"].fraud_probability, "extra_tools": v["extras"]}
+                            for k, v in results.items()})
+    print(f"derived/case_findings.json: {n_findings} cases | derived/run_summary.json: {n_summary} cases")
     if hasattr(tools, "close"):
         tools.close()
     sys.exit(1 if bad else 0)

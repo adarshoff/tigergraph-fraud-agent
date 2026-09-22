@@ -86,19 +86,19 @@
         ]
       },
       {
-        "claim": "The activity is classified as an undocumented pattern requiring case creation, report filing, and escalation.",
+        "claim": "The decision follows policy R9, which mandates creating a case, filing a report, and escalating when activity shows an undocumented coordinated pattern.",
         "source": "document",
         "ref": "rag:policy:R9",
         "entity_ids": []
       },
       {
-        "claim": "A similar four\u2011transaction, sub\u2011$500 structuring fraud was confirmed in case CC-3841.",
+        "claim": "The transaction pattern mirrors case CC-3841, where four sub\u2011$500 online purchases within minutes led to confirmed fraud and the same set of actions.",
         "source": "document",
         "ref": "rag:case:CC-3841",
         "entity_ids": []
       },
       {
-        "claim": "Card\u2011not\u2011present fraud often appears as a burst of two to four online purchases within 48\u202fhours, matching the observed behavior.",
+        "claim": "The burst of four online purchases fits pattern 2, describing card\u2011not\u2011present fraud with multiple transactions in a short window.",
         "source": "document",
         "ref": "rag:pattern:2",
         "entity_ids": []
@@ -112,7 +112,7 @@
       "CC-4124",
       "CC-1949"
     ],
-    "summary": "The customer reported an unauthorized $482.12 purchase (transaction 3476682). Investigation revealed four online purchases on card C07297-K1 within 30 minutes, each between $456.96 and $488.04, totaling $1,906.07. The activity matches an undocumented structuring pattern seen in other fraud cases, giving a fraud probability of 0.97. The card has been blocked, a case created, a regulatory report filed, and the matter escalated to an analyst.",
+    "summary": "The customer reported an unauthorized $482.12 purchase (transaction 3476682). Investigation revealed four online purchases on card C07297-K1 within 30 minutes on 2016-11-21, each between $456.96 and $488.04, totaling $1,906.07. The activity matches an undocumented structuring pattern with a fraud probability of 0.97, exceeding the $1,000 exposure threshold. Accordingly, the card was blocked, a case was auto\u2011created, a fraud report filed, and the matter escalated to an analyst.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-006"
   },
@@ -167,7 +167,7 @@
   "sar": {
     "file": true,
     "reason": "3a: fraud and exposure $1,906.07 > $1,000; coordinated or undocumented pattern (R9)",
-    "narrative": "Customer C07297, holder of card C07297\u2011K1, was the subject of four online purchases of product\u202fC on 2016\u201111\u201121 between 20:00 and 20:30, each amount ranging from $456.96 to $488.04, for a combined exposure of $1,906.07. The final transaction, identified as 3476682 for $482.12 at 20:30, was reported by the customer as unauthorized. All four transactions originated from the same device profile \u2013 \u201cTrident/7.0 | Windows\u202f7 | ie\u202f11.0 for desktop | 1920x1080\u201d \u2013 which was marked as New for this account and was not routed through a proxy. This device profile had been used only twice previously on the card and appears in 25 closed cases involving similar structuring behavior. The activity matches an undocumented coordinated structuring pattern observed in eight confirmed fraud cases, each featuring four near\u2011$500 online purchases within minutes. Historically, only 1.5\u202f% of the card\u2019s 199 prior transactions involved product\u202fC, 5.5\u202f% fell in the $482.12 amount band, and 14.1\u202f% occurred in region\u202f264.0, making the rapid burst highly anomalous. With a fraud probability of 0.97, exposure above $1,000, and the undocumented pattern, the transaction set is classified as fraud, the card has been blocked, and a report has been filed.",
+    "narrative": "The cardholder, identified as customer C07297, reported that a purchase of $482.12 made on 2016\u201111\u201121 at 20:30:00 was not authorized by them. The transaction, reference 3476682, was processed online on card C07297\u2011K1 using the device profile \u201cTrident/7.0 | Windows 7 | ie 11.0 for desktop | 1920x1080,\u201d which was marked as a New identity and had no proxy. Within the same thirty\u2011minute window on that date, three additional online purchases of $478.95, $456.96 and $488.04 were made on the same card, creating an episode of four transactions that together total $1,906.07. All four purchases were for product\u202fC, a product that appeared in only 1.5\u202f% of the card\u2019s prior 199 transactions and in an amount band that occurred in just 5.5\u202f% of its history. The device profile had been used only twice before on this card and is linked to 25 closed cases involving the same profile, all of which were classified as undocumented, coordinated fraud. The pattern matches a documented structuring signature observed in eight confirmed fraud cases, where multiple near\u2011$500 online purchases are made in rapid succession from a new device without a proxy. Given the high probability of fraud (0.97), the exposure exceeding $1,000, and the undocumented coordinated pattern, the activity is deemed fraudulent and requires filing a report, blocking the card, and escalation for further investigation.",
     "subjects": [
       "C07297",
       "C07297-K1"
@@ -180,6 +180,6 @@
   },
   "stop_reason": "Stopped: structuring found in the graph with 5 further independent signal(s); probability 0.97 is at or above 0.85 (section 6).",
   "tool_calls": 16,
-  "tokens": 6290,
-  "latency_s": 24.1
+  "tokens": 6029,
+  "latency_s": 37.3
 }

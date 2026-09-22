@@ -30,21 +30,21 @@
         ]
       },
       {
-        "claim": "Extra check requested by the agent: similar_cases({'max_per_relation': 20}) because to determine if additional related cases exist that could indicate a broader fraud pattern Result: 2 related closed cases This did not change the finding.",
-        "source": "graph",
-        "ref": "llm_tool:similar_cases",
-        "entity_ids": []
-      },
-      {
-        "claim": "Out\u2011of\u2011region use is not considered suspicious because the card has prior activity in region\u202f494.0 and the purchase fits a normal travel pattern.",
+        "claim": "Out\u2011of\u2011region use is not considered fraudulent when the cardholder has a history of purchases in that region, matching policy R2 and R3.",
         "source": "document",
         "ref": "rag:pattern:4",
         "entity_ids": []
       },
       {
-        "claim": "Policy\u202fR3 directs that a confirmed legitimate transaction be closed with CLOSE_NO_FRAUD.",
+        "claim": "Policy R3 directs a CLOSE_NO_FRAUD action when the transaction is confirmed legitimate, which aligns with the decision.",
         "source": "document",
         "ref": "rag:policy:R3",
+        "entity_ids": []
+      },
+      {
+        "claim": "Case CC-2077 demonstrates a similar low\u2011amount, out\u2011of\u2011region transaction cleared with CLOSE_NO_FRAUD after confirming the pattern was benign.",
+        "source": "document",
+        "ref": "rag:case:CC-2077",
         "entity_ids": []
       }
     ],
@@ -52,7 +52,7 @@
       "CC-2370",
       "CC-0003"
     ],
-    "summary": "Transaction 3553342 ($30.91, in\u2011person, product W) on 2016-12-18 was flagged but matches the cardholder\u2019s historic pattern: same product, amount band, and region usage. Four independent evidence pieces give a fraud probability of 0.03, well below the 0.15 threshold, so the case is closed with action CLOSE_NO_FRAUD and no report filed.",
+    "summary": "The flagged in\u2011person purchase of $30.91 on card C05876\u2011K2 (transaction 3553342) was evaluated with a model score of 0.55 but the overall fraud probability is only 0.03, well below the 0.15 threshold. Historical activity shows the card routinely uses product W, the same amount range, and the billing region 494.0, with many prior similar transactions and no recent online activity with high scores. Four independent pieces of evidence support the low risk, so the case is closed with no fraud and no regulatory report required.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-012"
   },
@@ -83,7 +83,7 @@
     "activity_dates": []
   },
   "stop_reason": "Stopped: probability 0.03 <= 0.15 supported by 4 independent pieces of evidence (section 6); contacting the customer would not change the decision.",
-  "tool_calls": 14,
-  "tokens": 3985,
-  "latency_s": 10.7
+  "tool_calls": 12,
+  "tokens": 3790,
+  "latency_s": 22.4
 }

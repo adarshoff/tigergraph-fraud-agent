@@ -54,21 +54,21 @@
         "entity_ids": []
       },
       {
-        "claim": "The decision follows rule 3a, which requires no report when there is no confirmed or strongly suspected fraud.",
-        "source": "document",
-        "ref": "rag:policy:section:1",
-        "entity_ids": []
-      },
-      {
-        "claim": "The outcome matches prior cleared cases where the customer confirmed the charge and the case was closed with no fraud.",
-        "source": "document",
-        "ref": "rag:case:CC-3640",
-        "entity_ids": []
-      },
-      {
-        "claim": "Although the device was new (pattern 3), the verification response settled the question, consistent with pattern 3 guidance.",
+        "claim": "The new device profile triggered pattern\u202f3, but a single verified purchase does not constitute fraud.",
         "source": "document",
         "ref": "rag:pattern:3",
+        "entity_ids": []
+      },
+      {
+        "claim": "The decision follows policy\u202fR7, which directs creation of a case, verification with the customer, and no blocking when the charge is disputed but legitimate.",
+        "source": "document",
+        "ref": "rag:policy:R7",
+        "entity_ids": []
+      },
+      {
+        "claim": "The outcome mirrors past cleared cases such as CC\u20113640 where the customer confirmed the purchase and the case was closed with no fraud.",
+        "source": "document",
+        "ref": "rag:case:CC-3640",
         "entity_ids": []
       }
     ],
@@ -78,7 +78,7 @@
       "CC-1447",
       "CC-0487"
     ],
-    "summary": "Transaction 3509359 for $125.08 was made online on 2016-12-03 using card C12265-K2. The real\u2011time model scored it 0.52, but the customer verified the purchase as legitimate. No fraud pattern was identified, exposure is $0.00, and the case was created then closed with no fraud. No regulatory report is required.",
+    "summary": "Transaction 3509359 for $125.08 was flagged online on 2016-12-03. The real\u2011time model scored it 0.52, but the customer verified the purchase, confirming it as legitimate. No similar recent activity, no prior use of the device profile, and no fraud pattern was detected. The case was created and then closed with no fraud finding.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-020"
   },
@@ -126,6 +126,6 @@
   },
   "stop_reason": "A verification response settled the question (section 6): the customer confirmed it.",
   "tool_calls": 15,
-  "tokens": 3551,
-  "latency_s": 27.2
+  "tokens": 3521,
+  "latency_s": 26.1
 }

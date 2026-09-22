@@ -56,13 +56,13 @@
         "entity_ids": []
       },
       {
-        "claim": "A single unusual online purchase without supporting history triggers verification under pattern 2 and the corresponding R1\u2011R4 policy.",
+        "claim": "A single unusual online purchase from a new device triggers verification under pattern 2 guidance.",
         "source": "document",
         "ref": "rag:pattern:2",
         "entity_ids": []
       },
       {
-        "claim": "The MONITOR_CARD action is applied according to the defined actions in policy section 1.",
+        "claim": "The action MONITOR_CARD raises monitoring sensitivity for 72 hours per policy section 1.",
         "source": "document",
         "ref": "rag:policy:section:1",
         "entity_ids": []
@@ -74,7 +74,7 @@
       "CC-1736",
       "CC-0696"
     ],
-    "summary": "The $128.33 online purchase on 2016-12-29 was flagged as potentially fraudulent. The model assigns a 0.57 probability of fraud with no clear pattern, so the case remains open. Actions taken are to create a case, monitor the card for 72 hours, and escalate to an analyst. No regulatory report is required at this stage. Uncertainty: The decision could change if the customer confirms the charge as legitimate or provides additional evidence that the device profile is authorized.",
+    "summary": "The $128.33 online purchase on 2016-12-29 was flagged as potentially fraudulent. The cardholder disputes the charge, but the evidence shows a new device profile and no prior similar activity, resulting in an uncertain verdict (probability 0.57) with no confirmed fraud pattern. The case is created, the card is placed under heightened monitoring for 72 hours, and the matter is escalated to an analyst. No regulatory filing is required at this stage. Uncertainty: The decision could change if the customer confirms the purchase or additional suspicious activity appears within the monitoring window.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-004"
   },
@@ -132,6 +132,6 @@
   },
   "stop_reason": "Further steps are unlikely to change the decision before the customer or an analyst responds; the case stays open under R4 and is escalated (R8).",
   "tool_calls": 15,
-  "tokens": 3664,
-  "latency_s": 25.6
+  "tokens": 3718,
+  "latency_s": 20.0
 }

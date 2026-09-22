@@ -1,64 +1,46 @@
 {
+  "HHG-011": {
+    "stats": {
+      "tool_calls": 15,
+      "tokens": 1036,
+      "latency_s": 398.6,
+      "llm_fallbacks": 0
+    },
+    "problems": [],
+    "verdict": "fraud",
+    "probability": 0.965,
+    "extra_tools": []
+  },
+  "HHG-004": {
+    "stats": {
+      "tool_calls": 15,
+      "tokens": 3718,
+      "latency_s": 20.0,
+      "llm_fallbacks": 1
+    },
+    "problems": [],
+    "verdict": "uncertain",
+    "probability": 0.568,
+    "extra_tools": []
+  },
   "HHG-017": {
     "stats": {
-      "tool_calls": 23,
-      "tokens": 3856,
-      "latency_s": 27.4
+      "tool_calls": 15,
+      "tokens": 3733,
+      "latency_s": 47.1,
+      "llm_fallbacks": 1
     },
     "problems": [],
     "verdict": "legitimate",
     "probability": 0.03,
-    "extra_tools": [
-      {
-        "tool": "device_ring",
-        "params": {
-          "window_days": 45,
-          "baseline_days": 30
-        },
-        "reason": "wider window may reveal a ring pattern for the shared device",
-        "detector": "ring",
-        "used_params": {
-          "window_days": 45,
-          "baseline_days": 30
-        },
-        "result": "device profile shared by 164 cards in 45 d, anonymous-proxy share 3%: no ring",
-        "changed_the_finding": false
-      },
-      {
-        "tool": "similar_cases",
-        "params": {
-          "max_per_relation": 20
-        },
-        "reason": "more related cases could strengthen the similarity signal",
-        "detector": "similar_cases",
-        "used_params": {
-          "max_per_relation": 20
-        },
-        "result": "1 related closed cases",
-        "changed_the_finding": false
-      },
-      {
-        "tool": "recurring_check",
-        "params": {
-          "abs_tol": 5.0,
-          "rel_tol": 0.1
-        },
-        "reason": "looser tolerances may detect a subscription\u2011like recurring pattern",
-        "detector": "recurring",
-        "used_params": {
-          "abs_tol": 5.0,
-          "rel_tol": 0.1
-        },
-        "result": "3 similar prior charges, not monthly",
-        "changed_the_finding": false
-      }
-    ]
+    "extra_tools": []
   },
   "HHG-015": {
     "stats": {
       "tool_calls": 15,
-      "tokens": 3490,
-      "latency_s": 16.5
+      "tokens": 0,
+      "latency_s": 64.5,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "legitimate",
@@ -68,8 +50,9 @@
   "HHG-006": {
     "stats": {
       "tool_calls": 16,
-      "tokens": 6290,
-      "latency_s": 24.1
+      "tokens": 6029,
+      "latency_s": 37.3,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "fraud",
@@ -79,8 +62,9 @@
   "HHG-014": {
     "stats": {
       "tool_calls": 16,
-      "tokens": 6289,
-      "latency_s": 43.3
+      "tokens": 6580,
+      "latency_s": 32.2,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "fraud",
@@ -90,8 +74,9 @@
   "HHG-002": {
     "stats": {
       "tool_calls": 11,
-      "tokens": 4436,
-      "latency_s": 30.3
+      "tokens": 3944,
+      "latency_s": 10.8,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "fraud",
@@ -101,8 +86,9 @@
   "HHG-018": {
     "stats": {
       "tool_calls": 12,
-      "tokens": 3807,
-      "latency_s": 36.0
+      "tokens": 3821,
+      "latency_s": 31.7,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "fraud",
@@ -112,8 +98,9 @@
   "HHG-019": {
     "stats": {
       "tool_calls": 15,
-      "tokens": 3949,
-      "latency_s": 26.6
+      "tokens": 4019,
+      "latency_s": 28.3,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "fraud",
@@ -123,8 +110,9 @@
   "HHG-010": {
     "stats": {
       "tool_calls": 15,
-      "tokens": 3510,
-      "latency_s": 28.0
+      "tokens": 3483,
+      "latency_s": 26.8,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "legitimate",
@@ -134,8 +122,9 @@
   "HHG-020": {
     "stats": {
       "tool_calls": 15,
-      "tokens": 3551,
-      "latency_s": 27.2
+      "tokens": 3521,
+      "latency_s": 26.1,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "legitimate",
@@ -144,34 +133,22 @@
   },
   "HHG-001": {
     "stats": {
-      "tool_calls": 14,
-      "tokens": 3924,
-      "latency_s": 23.0
+      "tool_calls": 12,
+      "tokens": 3832,
+      "latency_s": 19.4,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "legitimate",
     "probability": 0.03,
-    "extra_tools": [
-      {
-        "tool": "similar_cases",
-        "params": {
-          "max_per_relation": 20
-        },
-        "reason": "to review additional related cases for broader context",
-        "detector": "similar_cases",
-        "used_params": {
-          "max_per_relation": 20
-        },
-        "result": "4 related closed cases",
-        "changed_the_finding": false
-      }
-    ]
+    "extra_tools": []
   },
   "HHG-007": {
     "stats": {
       "tool_calls": 12,
-      "tokens": 4409,
-      "latency_s": 37.4
+      "tokens": 4103,
+      "latency_s": 30.1,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "fraud",
@@ -180,9 +157,10 @@
   },
   "HHG-005": {
     "stats": {
-      "tool_calls": 15,
-      "tokens": 3746,
-      "latency_s": 30.7
+      "tool_calls": 17,
+      "tokens": 3820,
+      "latency_s": 29.6,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "legitimate",
@@ -192,8 +170,9 @@
   "HHG-013": {
     "stats": {
       "tool_calls": 15,
-      "tokens": 3470,
-      "latency_s": 25.1
+      "tokens": 3538,
+      "latency_s": 26.1,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "legitimate",
@@ -203,8 +182,9 @@
   "HHG-003": {
     "stats": {
       "tool_calls": 12,
-      "tokens": 4005,
-      "latency_s": 29.7
+      "tokens": 3842,
+      "latency_s": 28.4,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "fraud",
@@ -214,8 +194,9 @@
   "HHG-016": {
     "stats": {
       "tool_calls": 21,
-      "tokens": 3675,
-      "latency_s": 49.7
+      "tokens": 3664,
+      "latency_s": 80.7,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "fraud",
@@ -227,7 +208,7 @@
           "window_days": 30,
           "baseline_days": 30
         },
-        "reason": "Widen device ring window to see if the new device shows broader sharing that could confirm fraud",
+        "reason": "Wider window may reveal device sharing across cards that was not captured in the initial short window",
         "detector": "ring",
         "used_params": {
           "window_days": 30,
@@ -240,34 +221,22 @@
   },
   "HHG-012": {
     "stats": {
-      "tool_calls": 14,
-      "tokens": 3985,
-      "latency_s": 10.7
+      "tool_calls": 12,
+      "tokens": 3790,
+      "latency_s": 22.4,
+      "llm_fallbacks": 1
     },
     "problems": [],
     "verdict": "legitimate",
     "probability": 0.03,
-    "extra_tools": [
-      {
-        "tool": "similar_cases",
-        "params": {
-          "max_per_relation": 20
-        },
-        "reason": "to determine if additional related cases exist that could indicate a broader fraud pattern",
-        "detector": "similar_cases",
-        "used_params": {
-          "max_per_relation": 20
-        },
-        "result": "2 related closed cases",
-        "changed_the_finding": false
-      }
-    ]
+    "extra_tools": []
   },
   "HHG-008": {
     "stats": {
       "tool_calls": 15,
       "tokens": 3721,
-      "latency_s": 18.0
+      "latency_s": 28.0,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "fraud",
@@ -277,8 +246,9 @@
   "HHG-009": {
     "stats": {
       "tool_calls": 13,
-      "tokens": 3862,
-      "latency_s": 32.9
+      "tokens": 3879,
+      "latency_s": 20.6,
+      "llm_fallbacks": 0
     },
     "problems": [],
     "verdict": "fraud",
@@ -290,7 +260,7 @@
           "abs_tol": 10.0,
           "rel_tol": 0.25
         },
-        "reason": "looser tolerance may reveal a subscription pattern for the $30.02 amount",
+        "reason": "looser tolerance may reveal a subscription-like pattern among the four similar prior $30.02 charges",
         "detector": "recurring",
         "used_params": {
           "abs_tol": 10.0,
@@ -300,27 +270,5 @@
         "changed_the_finding": false
       }
     ]
-  },
-  "HHG-011": {
-    "stats": {
-      "tool_calls": 15,
-      "tokens": 3574,
-      "latency_s": 28.7
-    },
-    "problems": [],
-    "verdict": "fraud",
-    "probability": 0.965,
-    "extra_tools": []
-  },
-  "HHG-004": {
-    "stats": {
-      "tool_calls": 15,
-      "tokens": 3664,
-      "latency_s": 25.6
-    },
-    "problems": [],
-    "verdict": "uncertain",
-    "probability": 0.568,
-    "extra_tools": []
   }
 }

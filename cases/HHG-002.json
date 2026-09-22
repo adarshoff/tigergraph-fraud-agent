@@ -51,28 +51,28 @@
         "entity_ids": []
       },
       {
-        "claim": "The customer denied the transaction, and per the verification process a denial leads to a fraud verdict.",
+        "claim": "Risk scores are only a trigger for review; the final decision follows the customer\u2019s denial per verification policy.",
         "source": "document",
         "ref": "rag:policy:section:0",
         "entity_ids": []
       },
       {
-        "claim": "Exposure $292.36 is \u2264 $1,000, so no report is required per rule 3a.",
+        "claim": "When a customer confirms a transaction the case is closed, showing that denial leads to a fraud outcome.",
         "source": "document",
-        "ref": "rag:policy:section:1",
+        "ref": "rag:case:CC-1129",
         "entity_ids": []
       },
       {
-        "claim": "Past cases such as CC-1129 show verification responses are used to determine outcomes, supporting the use of the denial here.",
+        "claim": "Customer confirmation would invoke policy R3 to close the case without fraud.",
         "source": "document",
-        "ref": "rag:case:CC-1129",
+        "ref": "rag:policy:R3",
         "entity_ids": []
       }
     ],
     "similar_prior_cases": [
       "CC-4160"
     ],
-    "summary": "Transaction 3478782 on card C11891-K1 for $292.36 was flagged with a model score of 0.79. The customer denied the charge, and under the verification process a denial results in a fraud determination. The case is assigned a fraud probability of 0.85, pattern card_not_present_fraud, and the card is blocked (L1) while an automatic case is created. Exposure is $292.36, below the $1,000 reporting threshold, so no regulatory report is required.",
+    "summary": "Transaction 3478782 on card C11891-K1 for $292.36 was flagged with a real\u2011time model score of 0.79. The customer denied the charge, satisfying the verification rule and resulting in a fraud verdict with probability 0.85 and pattern card_not_present_fraud. Because the exposure is under $1,000 and no other cards or devices are linked, the case does not require a regulatory report. The card is blocked at level L1 and an automatic case is created for further investigation.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-002"
   },
@@ -120,6 +120,6 @@
   },
   "stop_reason": "A verification response settled the question (section 6): the customer denied it.",
   "tool_calls": 11,
-  "tokens": 4436,
-  "latency_s": 30.3
+  "tokens": 3944,
+  "latency_s": 10.8
 }

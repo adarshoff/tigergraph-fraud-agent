@@ -61,19 +61,19 @@
         ]
       },
       {
-        "claim": "The decision follows pattern\u202f3: card\u2011not\u2011present fraud from a new device, which triggers blocking and case creation.",
+        "claim": "The transaction fits pattern 3: card\u2011not\u2011present fraud from a new device.",
         "source": "document",
         "ref": "rag:pattern:3",
         "entity_ids": []
       },
       {
-        "claim": "Actions BLOCK_CARD (L1) and CREATE_CASE (auto) are prescribed by the policy action table for confirmed fraud.",
+        "claim": "Policy actions for confirmed fraud under this pattern require blocking the card and creating a case.",
         "source": "document",
         "ref": "rag:policy:section:1",
         "entity_ids": []
       },
       {
-        "claim": "Similar past alerts involving new devices were resolved by verifying with the customer, but here the denial and model evidence meet the fraud threshold.",
+        "claim": "Similar alerts with new\u2011device usage have been cleared only after cardholder confirmation, showing the need for decisive action when the model score is high.",
         "source": "document",
         "ref": "rag:case:CC-4743",
         "entity_ids": []
@@ -85,7 +85,7 @@
       "CC-3905",
       "CC-3206"
     ],
-    "summary": "The $131.30 online purchase on 2016-12-29 was flagged as fraud with a 0.96 probability under the card\u2011not\u2011present new\u2011device pattern. The customer denied the charge, and the model evidence (new device profile, burst of transactions, high scores) corroborates the denial. The card C11923\u2011K2 is being blocked (L1) and an automatic fraud case is created. Exposure is $162.19, below the $1,000 reporting threshold, so no external report is required.",
+    "summary": "The customer disputed a $131.30 online purchase on card C11923\u2011K2 made on 2016-12-29. Evidence shows the transaction originated from a brand\u2011new device profile never used before on this account, and it occurred in a burst of three online charges within 48 hours, matching pattern 3 (card\u2011not\u2011present fraud from a new device). The model assigned a high fraud probability (0.96) and the episode exposure is $162.19, well below the $1,000 reporting threshold. Accordingly, the card is blocked at level\u202fL1 and an automatic fraud case is created. No regulatory report is required.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-011"
   },
@@ -127,6 +127,6 @@
   },
   "stop_reason": "Stopped: the customer's denial is corroborated by independent graph/model evidence (burst, model_elevated, new_device); probability 0.97. Further steps would not change the R2 actions.",
   "tool_calls": 15,
-  "tokens": 3574,
-  "latency_s": 28.7
+  "tokens": 3934,
+  "latency_s": 1601.7
 }

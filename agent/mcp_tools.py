@@ -100,6 +100,8 @@ class MCPGraphTools(GraphTools):
                                           "vertex_id": str(txn_id)})
         self.calls.append(("mcp:get_node:Transaction", {"id": txn_id}, round(time.time() - t0, 2)))
         attrs = data.get("attributes", data) if isinstance(data, dict) else {}
+        if "ts" not in attrs:                    # e.g. the MCP server died mid-run: fail loudly, not with a KeyError
+            raise RuntimeError(f"MCP get_node returned no Transaction attributes for {txn_id}: {str(data)[:200]}")
         return {"id": str(txn_id), **attrs}
 
     def _run_wcc(self):

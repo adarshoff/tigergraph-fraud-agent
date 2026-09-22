@@ -43,46 +43,28 @@
         "entity_ids": []
       },
       {
-        "claim": "Extra check requested by the agent: device_ring({'window_days': 45, 'baseline_days': 30}) because wider window may reveal a ring pattern for the shared device Result: device profile shared by 164 cards in 45 d, anonymous-proxy share 3%: no ring This did not change the finding.",
-        "source": "graph",
-        "ref": "llm_tool:device_ring",
-        "entity_ids": []
-      },
-      {
-        "claim": "Extra check requested by the agent: similar_cases({'max_per_relation': 20}) because more related cases could strengthen the similarity signal Result: 1 related closed cases This did not change the finding.",
-        "source": "graph",
-        "ref": "llm_tool:similar_cases",
-        "entity_ids": []
-      },
-      {
-        "claim": "Extra check requested by the agent: recurring_check({'abs_tol': 5.0, 'rel_tol': 0.1}) because looser tolerances may detect a subscription\u2011like recurring pattern Result: 3 similar prior charges, not monthly This did not change the finding.",
-        "source": "graph",
-        "ref": "llm_tool:recurring_check",
-        "entity_ids": []
-      },
-      {
-        "claim": "Customer confirmation triggers a CLOSE_NO_FRAUD action per policy R3.",
+        "claim": "The customer confirmed the transaction, so per policy R3 the case is closed with no fraud.",
         "source": "document",
         "ref": "rag:policy:R3",
         "entity_ids": []
       },
       {
-        "claim": "Because the assessed fraud probability was below 0.70, verification was required before any block per rule R1.",
+        "claim": "The decision follows the same pattern as prior cleared cases where the cardholder confirmed the purchase (e.g., case CC-2537).",
         "source": "document",
-        "ref": "rag:policy:section:3",
+        "ref": "rag:case:CC-2537",
         "entity_ids": []
       },
       {
-        "claim": "The outcome mirrors past cases (e.g., CC-2537) where verified transactions were closed with no fraud.",
+        "claim": "Because the assessed fraud probability is well below the 0.70 threshold, rule R1 requires verification before any block, which was done via customer confirmation.",
         "source": "document",
-        "ref": "rag:case:CC-2537",
+        "ref": "rag:policy:section:3",
         "entity_ids": []
       }
     ],
     "similar_prior_cases": [
       "CC-1383"
     ],
-    "summary": "Transaction 3450629 ($100.09, online) on card C04570-K1 was flagged with a low fraud probability (0.03). The customer confirmed the purchase, satisfying policy R3. The case was created, then automatically closed as no fraud, with no report filed.",
+    "summary": "Transaction 3450629 ($100.09, online) on card C04570-K1 was flagged by the real\u2011time model with a low fraud score (0.57) and an assessed fraud probability of 0.03. The customer confirmed the purchase, matching their historical pattern of similar $100\u2011range product R transactions. The case was created, then automatically closed with no fraud finding and no report required.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-017"
   },
@@ -129,7 +111,7 @@
     "activity_dates": []
   },
   "stop_reason": "A verification response settled the question (section 6): the customer confirmed it.",
-  "tool_calls": 23,
-  "tokens": 3856,
-  "latency_s": 27.4
+  "tool_calls": 15,
+  "tokens": 3733,
+  "latency_s": 47.1
 }

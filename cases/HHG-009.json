@@ -29,32 +29,26 @@
         ]
       },
       {
-        "claim": "Extra check requested by the agent: recurring_check({'abs_tol': 10.0, 'rel_tol': 0.25}) because looser tolerance may reveal a subscription pattern for the $30.02 amount Result: 12 similar prior charges, not monthly This did not change the finding.",
+        "claim": "Extra check requested by the agent: recurring_check({'abs_tol': 10.0, 'rel_tol': 0.25}) because looser tolerance may reveal a subscription-like pattern among the four similar prior $30.02 charges Result: 12 similar prior charges, not monthly This did not change the finding.",
         "source": "graph",
         "ref": "llm_tool:recurring_check",
         "entity_ids": []
       },
       {
-        "claim": "The decision follows pattern:3, which defines card\u2011not\u2011present fraud from a new device and prescribes blocking the card and creating a case.",
+        "claim": "The transaction matches pattern 3 (card\u2011not\u2011present fraud from a new device), triggering rule R2 to block the card and create a case.",
         "source": "document",
         "ref": "rag:pattern:3",
         "entity_ids": []
       },
       {
-        "claim": "Similar prior cases (e.g., CC-2649) applied the same actions\u2014BLOCK_CARD and CREATE_CASE\u2014when fraud was confirmed for online purchases of comparable size.",
+        "claim": "The outcome mirrors case CC-2649, which was confirmed fraud and resulted in the same actions (BLOCK_CARD and CREATE_CASE).",
         "source": "document",
         "ref": "rag:case:CC-2649",
-        "entity_ids": []
-      },
-      {
-        "claim": "Policy section 1 outlines that BLOCK_CARD and CREATE_CASE are appropriate actions for confirmed fraud exposures under $1,000.",
-        "source": "document",
-        "ref": "rag:policy:section:1",
         "entity_ids": []
       }
     ],
     "similar_prior_cases": [],
-    "summary": "The $30.02 online purchase on 2016-12-28 was flagged as fraud with a 0.97 probability and classified under the card\u2011not\u2011present fraud pattern. The customer's denial is supported by model evidence and a history of similar small\u2011amount purchases. The card has been blocked (L1) and an automatic case has been created. No regulatory report is required because the exposure is below $1,000 and there are no linked devices or customers.",
+    "summary": "The customer disputed a $30.02 online purchase on card C08299-K1 dated 2016-12-28. Independent model evidence and the card's transaction history indicate card\u2011not\u2011present fraud, leading to a fraud verdict with 0.97 probability. The card is blocked (L1) and an automatic case is created; no external fraud report is required due to the low exposure.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-009"
   },
@@ -96,6 +90,6 @@
   },
   "stop_reason": "Stopped: the customer's denial is corroborated by independent graph/model evidence (model_high); probability 1.00. Further steps would not change the R2 actions.",
   "tool_calls": 13,
-  "tokens": 3862,
-  "latency_s": 32.9
+  "tokens": 3879,
+  "latency_s": 20.6
 }

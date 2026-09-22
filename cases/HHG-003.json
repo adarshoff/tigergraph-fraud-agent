@@ -38,15 +38,15 @@
         ]
       },
       {
-        "claim": "The actions BLOCK_CARD and CREATE_CASE follow the prescribed actions for high\u2011probability fraud in the policy.",
+        "claim": "The actions BLOCK_CARD and CREATE_CASE follow the standard action definitions for handling confirmed fraud.",
         "source": "document",
         "ref": "rag:policy:section:1",
         "entity_ids": []
       },
       {
-        "claim": "Since the disputed charge does not match a recurring pattern, policy R7 (Disputed but legitimate) does not apply.",
+        "claim": "Low exposure ($165.93) results in no external report, consistent with prior cleared cases of minimal exposure.",
         "source": "document",
-        "ref": "rag:policy:R7",
+        "ref": "rag:case:CC-1589",
         "entity_ids": []
       }
     ],
@@ -56,7 +56,7 @@
       "CC-3327",
       "CC-2935"
     ],
-    "summary": "The customer C08623 denied a $49.00 in\u2011person purchase on 2016-12-10. Model evidence gave a fraud probability of 0.91 and identified an account\u2011takeover pattern across two transactions totaling $165.93. The card C08623\u2011K2 is blocked and an automatic fraud case is created. Because the exposure is below $1,000 and no shared devices or other customers are involved, no external fraud report is required.",
+    "summary": "Transaction 3530164 on card C08623-K2 was flagged as fraud with a 0.91 probability and classified under the account takeover pattern. The customer's denial is supported by model evidence, leading to the card being blocked (L1) and an automatic case being created. The episode exposure is $165.93, which is below the $1,000 reporting threshold, so no external fraud report is required.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-003"
   },
@@ -98,6 +98,6 @@
   },
   "stop_reason": "Stopped: the customer's denial is corroborated by independent graph/model evidence (model_elevated); probability 0.91. Further steps would not change the R2 actions.",
   "tool_calls": 12,
-  "tokens": 4005,
-  "latency_s": 29.7
+  "tokens": 3842,
+  "latency_s": 28.4
 }

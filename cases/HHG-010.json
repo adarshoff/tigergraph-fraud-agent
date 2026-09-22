@@ -60,19 +60,19 @@
         "entity_ids": []
       },
       {
-        "claim": "Customer confirmation triggers a CLOSE_NO_FRAUD action per policy.",
+        "claim": "Customer confirmation triggers the R3 rule to close the case with no fraud.",
         "source": "document",
         "ref": "rag:policy:R3",
         "entity_ids": []
       },
       {
-        "claim": "Past cases CC-0796 and CC-4208 were cleared after verification, following the same pattern.",
+        "claim": "The decision follows prior cleared cases where the cardholder confirmed the transaction and the case was closed.",
         "source": "document",
         "ref": "rag:case:CC-0796",
         "entity_ids": []
       },
       {
-        "claim": "The new device profile had no prior usage on this card, matching pattern 3 but not constituting proof of fraud.",
+        "claim": "No pattern of card\u2011not\u2011present fraud from a new device was detected, so pattern 3 does not apply.",
         "source": "document",
         "ref": "rag:pattern:3",
         "entity_ids": []
@@ -84,7 +84,7 @@
       "CC-4890",
       "CC-4603"
     ],
-    "summary": "Transaction 3506725 for $1,000.03 was flagged by the real\u2011time model (score 0.90) on 2016-12-02. The customer confirmed the purchase, and there were no prior high\u2011score or similar\u2011amount transactions on card C10434\u2011K1 or from the new device profile. The case was therefore deemed legitimate (probability 0.03), closed with no fraud action, and no regulatory report is required.",
+    "summary": "Transaction 3506725 on card C10434\u2011K1 for $1,000.03 was flagged by the real\u2011time model (score 0.90). The customer confirmed the purchase, and no prior similar activity or fraud pattern was found. The case was created and then automatically closed with no fraud finding. No regulatory report is required.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-010"
   },
@@ -132,6 +132,6 @@
   },
   "stop_reason": "A verification response settled the question (section 6): the customer confirmed it.",
   "tool_calls": 15,
-  "tokens": 3510,
-  "latency_s": 28.0
+  "tokens": 3483,
+  "latency_s": 26.8
 }

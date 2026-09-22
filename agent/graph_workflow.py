@@ -29,6 +29,23 @@ from agent.detectors import Detectors
 from agent.policy import Calibration, decide
 
 
+def _step_note(name, out):
+    """A one-line human note per step for the live view."""
+    if name == "investigate":
+        fired = [k for k, v in out.get("findings", {}).items() if v.get("fired")]
+        return "detectors fired: " + (", ".join(fired) if fired else "none")
+    if name == "extra_tools":
+        extras = out.get("extras", [])
+        return f"{len(extras)} extra tool run(s) requested by the LLM" if extras else "LLM requested no extra tools"
+    if name == "explain":
+        return "summary and citations written from the retrieved context"
+    if name == "write_case":
+        return "InvestigationCase written to the graph"
+    if name == "memory":
+        return "case summary added to the vector store"
+    return ""
+
+
 def payload_of(ctx):
     """The plain-dict view of a case the policy, the RAG index and the writer all take."""
     return {"case_id": ctx.case_id, "trigger_type": ctx.trigger_type, "trigger_text": ctx.trigger_text,
@@ -52,18 +69,23 @@ class CaseState(TypedDict, total=False):
     started: float
 
 
-def build_workflow(tools, cal=None, writer=None, rag=None, verbose=True):
+def build_workflow(tools, cal=None, writer=None, rag=None, verbose=True, on_event=None):
+    """on_event(dict) is called for every step boundary and every LLM tool choice, so a UI can stream the run."""
     cal = cal or Calibration()
     det = Detectors(tools)
+    emit = on_event or (lambda event: None)
 
     def step(name, fn):
         def wrapped(state: CaseState):
             t0 = time.time()
+            emit({"type": "step_start", "step": name})
             out = fn(state) or {}
-            trace = state.get("trace", []) + [{"step": name, "seconds": round(time.time() - t0, 2),
-                                               "tool_calls": tools.tool_calls}]
+            seconds = round(time.time() - t0, 2)
+            trace = state.get("trace", []) + [{"step": name, "seconds": seconds, "tool_calls": tools.tool_calls}]
+            emit({"type": "step_end", "step": name, "seconds": seconds, "tool_calls": tools.tool_calls,
+                  "note": _step_note(name, out)})
             if verbose:
-                print(f"    {name:16} {time.time() - t0:5.1f}s  tool_calls={tools.tool_calls}", flush=True)
+                print(f"    {name:16} {seconds:5.1f}s  tool_calls={tools.tool_calls}", flush=True)
             return {**out, "trace": trace}
         return wrapped
 
@@ -99,6 +121,8 @@ def build_workflow(tools, cal=None, writer=None, rag=None, verbose=True):
                 changed_pattern |= changed and name in ("ring", "structuring", "card_testing")
                 extras.append({**r, "detector": name, "used_params": used, "result": finding.summary,
                                "changed_the_finding": changed})
+                emit({"type": "llm_tool", "tool": r["tool"], "params": used, "reason": r["reason"],
+                      "result": finding.summary, "changed_the_finding": changed})
                 if verbose:
                     print(f"      LLM asked {r['tool']}({used}) - {r['reason'][:70]} -> {finding.summary[:60]}",
                           flush=True)

@@ -52,6 +52,24 @@
         "source": "customer",
         "ref": "evidence_request:customer_validation",
         "entity_ids": []
+      },
+      {
+        "claim": "The verification response settled the question, matching policy R7 for disputed but legitimate charges.",
+        "source": "document",
+        "ref": "rag:policy:R7",
+        "entity_ids": []
+      },
+      {
+        "claim": "A new device profile alone does not constitute fraud (pattern 3), and the low probability aligns with past cleared cases like CC-3734.",
+        "source": "document",
+        "ref": "rag:pattern:3",
+        "entity_ids": []
+      },
+      {
+        "claim": "Similar cases where the cardholder confirmed a purchase from a new device were cleared without fraud (e.g., CC-3734).",
+        "source": "document",
+        "ref": "rag:case:CC-3734",
+        "entity_ids": []
       }
     ],
     "similar_prior_cases": [
@@ -60,7 +78,7 @@
       "CC-3216",
       "CC-1475"
     ],
-    "summary": "Transaction 3526826 on card C07671-K2 for $35.66 was reviewed. The real\u2011time model scored it 0.76 but the customer confirmed the purchase, resulting in a legitimate verdict with a low fraud probability (0.03). No fraud pattern was identified, exposure is $0.00, and no regulatory report is required. The case was automatically created and then closed as no fraud.",
+    "summary": "Transaction 3526826 ($35.66, online) on card C07671-K2 was flagged with a model score of 0.76. The customer verified the purchase, confirming it as legitimate. The fraud probability is 0.03, no fraud pattern was identified, and exposure is $0.00. The case was created and automatically closed with a no\u2011fraud outcome; no regulatory report is required.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-013"
   },
@@ -108,6 +126,6 @@
   },
   "stop_reason": "A verification response settled the question (section 6): the customer confirmed it.",
   "tool_calls": 15,
-  "tokens": 3470,
-  "latency_s": 25.1
+  "tokens": 3538,
+  "latency_s": 26.1
 }

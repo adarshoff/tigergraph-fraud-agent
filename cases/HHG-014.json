@@ -142,19 +142,19 @@
         ]
       },
       {
-        "claim": "The shared device profile linking many cards triggers the R6 shared\u2011origin rule.",
+        "claim": "The device profile links C13487\u2011K1 to many other cards, satisfying the shared\u2011origin rule (R6).",
         "source": "document",
         "ref": "rag:policy:R6",
         "entity_ids": []
       },
       {
-        "claim": "The pattern does not fit known categories, invoking the undocumented\u2011pattern policy R9.",
+        "claim": "Because the activity fits no known pattern but shows coordinated abuse across customers, the undocumented\u2011pattern rule (R9) applies.",
         "source": "document",
         "ref": "rag:policy:R9",
         "entity_ids": []
       },
       {
-        "claim": "Similar fraud cases (CC-2649, CC-2985) were confirmed using the same SM-G935F device profile.",
+        "claim": "Previous confirmed fraud cases (e.g., CC\u20112649) involved the same Samsung device profile and were adjudicated as undocumented fraud.",
         "source": "document",
         "ref": "rag:case:CC-2649",
         "entity_ids": []
@@ -166,7 +166,7 @@
       "CC-3035",
       "CC-2971"
     ],
-    "summary": "Transaction 3478561 on card C13487-K1 ($74.96, online, product C on 2016-11-22) is classified as fraud with 0.95 probability. The purchase originated from device profile SM-G935F Build/NRD90M, a new Android device behind an anonymous proxy that was used by 20 other cards in the same period, creating a shared\u2011origin ring. No prior similar activity exists on this card, and the episode of two transactions totals $187.33. Because the activity matches an undocumented coordinated pattern across multiple customers, the card is blocked, a case is auto\u2011created, a report is filed, connected cards are monitored, and the matter is escalated to an analyst.",
+    "summary": "Transaction 3478561 on card C13487\u2011K1 ($74.96, online, 2016-11-22) was classified as fraud with 0.95 probability. The purchase originated from device profile SM-G935F Build/NRD90M | Android 7.0 | chrome 62.0 for android | 1920x1080, a profile used by 20 cards in a single week, all behind an anonymous proxy, placing C13487\u2011K1 in a component of 27 cards. The activity does not fit a known pattern and is treated as an undocumented coordinated abuse. The card is blocked, a case is auto\u2011created, a report is filed, connected cards will be monitored, and the issue is escalated to an analyst.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-014"
   },
@@ -231,7 +231,7 @@
   "sar": {
     "file": true,
     "reason": "3a: fraud and activity connects to a shared device profile used by other cards (R6); coordinated or undocumented pattern (R9)",
-    "narrative": "The cardholder identified as customer C13487 used card\u202fC13487\u2011K1 to make an online purchase of product\u202fC for $74.96 on 2016\u201111\u201122 at 16:11:00. The transaction originated from a Samsung SM\u2011G935F device running Android\u202f7.0, Chrome\u202f62.0, with a screen resolution of 1920\u00d71080, flagged as a \u201cNew\u201d identity and routed through an anonymous proxy (IP_PROXY:ANONYMOUS). This same device profile was employed by twenty other cards belonging to twenty different customers for a total of twenty\u2011six transactions amounting to $3,778.14 between 2016\u201111\u201114 and 2016\u201111\u201122, and it had not been used on any card in the preceding thirty days. The card is linked in a weighted component analysis to a ring of twenty\u2011seven cards and seven device profiles, all sharing anonymous\u2011proxy usage, and two previously closed cases (CC\u20112649 and CC\u20112985) exhibit the identical ring signature, indicating coordinated abuse. An earlier transaction on the same card (ID\u202f3460634) occurred on 2016\u201111\u201115 at 20:30:00 for $112.37, also online and for product\u202fC, bringing the total exposure for this episode to $187.33. No prior transactions on C13487\u2011K1 involved product\u202fC at a similar amount, and none originated from this device, underscoring the anomalous nature of the activity. The convergence of a newly introduced device, anonymous proxy routing, and repeated use of the same device across multiple unrelated accounts satisfies the criteria for an undocumented, coordinated fraud pattern, justifying the fraud verdict with a probability of 0.95.",
+    "narrative": "Card\u202fC13487\u2011K1, issued to customer\u202fC13487, was used on 2016\u201111\u201122 at 16:11:00 to make an online purchase of $74.96 for product\u202fC. The transaction originated from a Samsung SM\u2011G935F device running Android\u202f7.0, Chrome\u202f62.0, with a screen resolution of 1920\u00d71080, and was routed through an anonymous proxy; the device was flagged as \u201cNew\u201d for this account and had been used only once before on this card. Between 2016\u201111\u201114 and 2016\u201111\u201122 the same device profile was employed by 20 different cards belonging to 20 distinct customers for a total of 26 transactions amounting to $3,778.14, all behind anonymous proxies and with no prior usage in the preceding 30\u202fdays. Network analysis places card\u202fC13487\u2011K1 in a component of 27 cards and seven device profiles, indicating a shared\u2011origin ring that also includes cards C01289\u2011K1, C01996\u2011K2, C02910\u2011K1, C02975\u2011K1, C03676\u2011K2, C04108\u2011K2, C04274\u2011K1, C05448\u2011K2, C06710\u2011K1 and C08168\u2011K1. The episode involving this card consists of two transactions \u2013 $112.37 on 2016\u201111\u201115 20:30:00 and $74.96 on 2016\u201111\u201122 16:11:00 \u2013 for a combined exposure of $187.33, both flagged by the detector and linked to the ring device signature. No prior legitimate activity on this card matches the product, amount or device, and the model score for recent online transactions is below the fraud threshold, reinforcing the suspicion of coordinated card\u2011not\u2011present fraud. Two previously closed cases (CC\u20112649 and CC\u20112985) share the same ring signature and were classified as undocumented fraud, supporting the assessment that this activity follows an undocumented but coordinated pattern. Consequently, the transaction is deemed fraudulent with a probability of 0.95, and the case has been escalated, the card blocked, and a report filed.",
     "subjects": [
       "C13487",
       "C13487-K1",
@@ -264,6 +264,6 @@
   },
   "stop_reason": "Stopped: ring found in the graph with 5 further independent signal(s); probability 0.95 is at or above 0.85 (section 6).",
   "tool_calls": 16,
-  "tokens": 6289,
-  "latency_s": 43.3
+  "tokens": 6580,
+  "latency_s": 32.2
 }

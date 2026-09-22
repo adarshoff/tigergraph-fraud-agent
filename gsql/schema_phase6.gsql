@@ -1,0 +1,13 @@
+# Phase 6 schema addition: the analyst's approval decisions on an InvestigationCase.
+# The agent recommends; L1/L2 actions wait for a human. The UI writes that human decision back here, so the graph
+# holds the whole record: what the agent recommended, and what the bank approved or rejected.
+#   approval_status  pending | partially_approved | approved | rejected  (derived from the individual decisions)
+#   approvals        JSON list of {action, route, decision, approver, note, at}
+#   approved_at      when the last decision was recorded
+
+USE GLOBAL
+CREATE GLOBAL SCHEMA_CHANGE JOB add_case_approvals {
+  ALTER VERTEX InvestigationCase ADD ATTRIBUTE (approval_status STRING DEFAULT "pending", approvals STRING,
+    approved_at DATETIME);
+}
+RUN GLOBAL SCHEMA_CHANGE JOB add_case_approvals

@@ -254,6 +254,49 @@ app.py                         # Streamlit dashboard
 - Graph memory after the run: 20 InvestigationCase + 20 INVESTIGATES, 21 CASE_TXN, 39 CASE_CARD, 1 CASE_DEVICE,
   65 SIMILAR_TO, 20 investigation DocChunks.
 
+## Phase 6: web console (API done + 17 tests; UI built; live capture pending a running workspace)
+- **Run:** `python -m uvicorn api.main:app --port 8000` and `cd web && npm run dev` (Vite proxies /api → 8000).
+- `api/` (FastAPI): /cases, /cases/{id}, /graph, /ring, /burst, /similar, /memory, /approval (GET+POST),
+  /stream (SSE). `api/backend.py` reads decisions from cases/*.json + derived/case_findings.json; it never
+  recomputes one. Tests: `tests/test_api.py` (fake graph, no TigerGraph needed).
+  - Approvals write back to InvestigationCase (`gsql/schema_phase6.gsql` added approval_status / approvals /
+    approved_at). Status is derived: pending → partially_approved → approved, or rejected.
+  - A circuit breaker (GRAPH_RETRY_S) stops retrying a dead graph on every request: /cases went 5.8 s → 0.08 s
+    with Savanna down. Graph-backed views degrade (`graph_error`) instead of 500.
+  - `run_cases.py` now also writes `derived/case_findings.json` (findings + retrieved chunks) for the UI.
+- `web/` (Vite + React + TS + Tailwind + Framer Motion + Cytoscape + Recharts). Product name **Sentinel**, small
+  "Built on TigerGraph" badge, no TigerGraph logo. Screens: Queue, Case detail (evidence timeline, before/after
+  actions with the simulated reply between them, detectors, LLM tool choices, similar cases, citations, SAR
+  preview, approval panel), Graph explorer (ring + time slider + burst chart), Live investigation (SSE), Memory.
+- Screenshots: `python scratch/shot.py <path> <out.png> [selector] [ms] [clicks...]` (needs
+  MSYS_NO_PATHCONV=1 in Git Bash; `domcontentloaded`, not networkidle — Vite's HMR socket never idles).
+- Gotchas: `pkill` does not kill the server on Windows — stop it by port with Get-NetTCPConnection. The SSE
+  evidence_request event renames the request's own `type` to `request_type` or it overwrites the event type.
+- **Groq rate limits (diagnosed):** the free tier has TWO buckets. 8,000 **tokens per minute** (visible in the
+  response headers) and 200,000 **tokens per day**, which refills continuously at ~2.3 tokens/s. The 429s that
+  produced template prose were the DAILY bucket, not the per-minute one. `agent/llm.py` now:
+  - talks to Groq over plain HTTP (`_GroqDirect`) because langchain_groq hides the rate-limit headers;
+  - throttles from `x-ratelimit-remaining-tokens` instead of estimating (`_TokenBudget.sync`);
+  - parses "try again in 5m44.736s" (`_parse_reset` handles ms/s/m/h) and waits it out, up to RETRY_MAX_S = 2700,
+    rather than falling back to the template after a short backoff.
+  A full 20-case run costs ~80k tokens, so it fits one day's bucket only if nothing else is spent that day.
+- **`run_cases.py --only` used to clobber the derived files** for every case it did not run (`merge_json` fixes it).
+  `--findings-only` rebuilds `derived/case_findings.json` + `run_summary.json` from the graph without rewriting the
+  answer files or calling the LLM; it keeps each case's recorded stats and extras.
+- **Replay mode:** every live run through the API is recorded to `derived/runs/<case>.json` (each event with its
+  offset). `GET /api/cases/{id}/stream?mode=replay&speed=2` streams it back with no graph calls and no tokens;
+  the Live screen defaults to replay so the demo is free. `GET /api/runs` lists what is recorded.
+- **The queue was reading approvals one vertex at a time** (~8 s for /api/cases; pyTigerGraph's getVerticesById
+  loops per id). `Backend.all_approvals` now runs ONE interpreted query (0.58 s) with a 3 s cache that writes
+  invalidate: /api/cases is 0.73 s warm.
+- Approval flow verified end to end on 2026-09-22: clicking "Approve L1" on HHG-006 in the browser wrote
+  `approval_status=partially_approved` + the BLOCK_CARD entry to InvestigationCase CASE-2016-006, and it survived
+  an API restart. FILE_REPORT (L2) stays pending, so the status is correctly partial.
+- The graph explorer has a time slider on BOTH panels: the ring (cards appearing one use at a time, HHG-014) and
+  the burst timeline (HHG-006's 4 structuring charges revealing against normal traffic, running total $1,906.07).
+- `agent/llm.py`: LLMWriter.summary delegates to write_case_text, so the template fallback must call
+  `TemplateWriter.summary(self, ...)` explicitly or it recurses (this crashed a full run once).
+
 ## Rules for working
 - Policy decisions come from `agent/policy.py` (deterministic code), not from the LLM. The LLM writes summaries,
   evidence claims and SAR narratives.

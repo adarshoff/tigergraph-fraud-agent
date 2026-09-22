@@ -50,7 +50,13 @@
         "entity_ids": []
       },
       {
-        "claim": "Because the assessed fraud probability was below 0.70, the case followed rule R1 to verify with the customer before any block.",
+        "claim": "Extra check requested by the agent: similar_cases({'max_per_relation': 20}) because increase similar case rows to assess broader pattern relevance Result: 8 related closed cases This did not change the finding.",
+        "source": "graph",
+        "ref": "llm_tool:similar_cases",
+        "entity_ids": []
+      },
+      {
+        "claim": "Because the fraud probability was below 0.70, the case followed rule R1 to verify with the customer before any block.",
         "source": "document",
         "ref": "rag:policy:section:3",
         "entity_ids": []
@@ -60,6 +66,12 @@
         "source": "document",
         "ref": "rag:case:CC-1709",
         "entity_ids": []
+      },
+      {
+        "claim": "No prior high\u2011risk signals were present on the card or device, supporting the legitimate verdict.",
+        "source": "document",
+        "ref": "rag:policy:section:1",
+        "entity_ids": []
       }
     ],
     "similar_prior_cases": [
@@ -68,7 +80,7 @@
       "CC-2400",
       "CC-1672"
     ],
-    "summary": "Transaction 3523199 on card C02923-K1 for $100.07 was flagged by the real\u2011time model (score 0.54) but the fraud probability was assessed at 0.03. The customer verified the purchase, no fraud pattern was identified, and the case was closed with no fraud exposure.",
+    "summary": "Transaction 3523199 on card C02923-K1 for $100.07 was flagged by the real\u2011time model (score 0.54) but the assessed fraud probability was only 0.03. The customer verified the purchase, no fraud pattern was identified, and the case was closed with no fraud exposure.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-005"
   },
@@ -115,7 +127,7 @@
     "activity_dates": []
   },
   "stop_reason": "A verification response settled the question (section 6): the customer confirmed it.",
-  "tool_calls": 15,
-  "tokens": 3746,
-  "latency_s": 30.7
+  "tool_calls": 17,
+  "tokens": 3820,
+  "latency_s": 29.6
 }

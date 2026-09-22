@@ -38,27 +38,15 @@
         "entity_ids": []
       },
       {
-        "claim": "Extra check requested by the agent: similar_cases({'max_per_relation': 20}) because to review additional related cases for broader context Result: 4 related closed cases This did not change the finding.",
-        "source": "graph",
-        "ref": "llm_tool:similar_cases",
-        "entity_ids": []
-      },
-      {
-        "claim": "Customer confirmed the transaction, so per policy R3 the case is closed with no fraud.",
+        "claim": "Customer confirmation invokes policy R3, which mandates closing the case with no fraud.",
         "source": "document",
         "ref": "rag:policy:R3",
         "entity_ids": []
       },
       {
-        "claim": "Similar cleared cases (e.g., CC-1709) were resolved after customer confirmation with no report filed.",
+        "claim": "Past cases such as CC\u20111709 were cleared after the cardholder confirmed the transaction, with no fraud reported.",
         "source": "document",
         "ref": "rag:case:CC-1709",
-        "entity_ids": []
-      },
-      {
-        "claim": "No out\u2011of\u2011region pattern was identified; the card\u2019s prior use of region 444.0 is consistent with normal behavior.",
-        "source": "document",
-        "ref": "rag:pattern:4",
         "entity_ids": []
       }
     ],
@@ -68,7 +56,7 @@
       "CC-1673",
       "CC-1066"
     ],
-    "summary": "Transaction 3514030 on card C12382\u2011K1 for $77.07 was reviewed. The real\u2011time model scored it 0.61 and the customer confirmed the purchase. Historical data show the amount, product W and billing region 444.0 are common for this card, with no fraud pattern detected. Exposure is $0.00 and no report is required. The case was created automatically and then closed with no fraud.",
+    "summary": "Transaction 3514030 of $77.07 on card C12382\u2011K1 was flagged by the real\u2011time model (score 0.61) but the customer confirmed the purchase. Historical activity shows frequent use of product W, the same amount range and billing region, so no fraud pattern was identified. The case was created, verified with the customer, and automatically closed as no fraud. No exposure or regulatory report is required.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-001"
   },
@@ -115,7 +103,7 @@
     "activity_dates": []
   },
   "stop_reason": "A verification response settled the question (section 6): the customer confirmed it.",
-  "tool_calls": 14,
-  "tokens": 3924,
-  "latency_s": 23.0
+  "tool_calls": 12,
+  "tokens": 3832,
+  "latency_s": 19.4
 }

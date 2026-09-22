@@ -51,21 +51,15 @@
         ]
       },
       {
-        "claim": "The decision follows the card\u2011not\u2011present fraud pattern, which flags online bursts of unusual amounts within 48\u202fhours.",
+        "claim": "The transaction matches the card\u2011not\u2011present fraud pattern, which is described in pattern:2 and supports a fraud verdict.",
         "source": "document",
         "ref": "rag:pattern:2",
         "entity_ids": []
       },
       {
-        "claim": "Actions BLOCK_CARD (L1) and CREATE_CASE (auto) are applied per policy for confirmed fraud exposures under $1,000.",
+        "claim": "Policy section 1 specifies that confirmed fraud under $1,000 exposure should trigger BLOCK_CARD and CREATE_CASE actions.",
         "source": "document",
         "ref": "rag:policy:section:1",
-        "entity_ids": []
-      },
-      {
-        "claim": "The high\u2011score, new\u2011device online activity aligns with the card\u2011not\u2011present fraud from a new device pattern.",
-        "source": "document",
-        "ref": "rag:pattern:3",
         "entity_ids": []
       }
     ],
@@ -75,7 +69,7 @@
       "CC-4485",
       "CC-4163"
     ],
-    "summary": "The customer disputed a $55.68 online purchase on card C13171-K2. Model and graph evidence show a burst of two online transactions within 48 hours, a high model score, and a device profile used only nine times before, matching the card\u2011not\u2011present fraud pattern. The case was decided as fraud with 0.97 probability, exposure $111.28, and the prescribed actions are to block the card (L1) and automatically create a case; no regulatory report is required.",
+    "summary": "The $55.68 online purchase on 2016-12-19 was identified as card\u2011not\u2011present fraud with a 0.97 probability. The card C13171\u2011K2 has been blocked and an automatic fraud case has been created. Exposure of $111.28 is below the $1,000 reporting threshold, so no external report is required.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-008"
   },
@@ -118,5 +112,5 @@
   "stop_reason": "Stopped: the customer's denial is corroborated by independent graph/model evidence (burst, model_high); probability 1.00. Further steps would not change the R2 actions.",
   "tool_calls": 15,
   "tokens": 3721,
-  "latency_s": 18.0
+  "latency_s": 28.0
 }

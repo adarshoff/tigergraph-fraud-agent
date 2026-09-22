@@ -19,12 +19,27 @@ deterministically, so the pipeline still runs offline; `tokens` is then 0.
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_EXTRA_TOOLS = 3        # the LLM may request at most this many additional detector runs
+RETRY_BASE_S, RETRY_MAX_S = 8, 2700  # backoff for provider rate limits before giving up to the template.
+# The free tier also has a TOKENS-PER-DAY bucket that refills at ~2.3 tokens/s, so a legitimate wait can be
+# tens of minutes; honour whatever delay the provider states rather than falling back to template prose.
+# Groq's free tier is a TOKENS-PER-MINUTE budget (8,000 for openai/gpt-oss-120b) that resets each minute, and one
+# of our prompts is 3-4k tokens. Pace the calls to stay inside it instead of firing and retrying on 429.
+TPM_BUDGET = int(os.environ.get("LLM_TPM_BUDGET", "8000"))
+TPM_WINDOW_S = 60
+
+
+def _retry_after(text):
+    """Groq puts the wait in the message: "Please try again in 7.86s" or "in 5m44.736s" (the daily bucket)."""
+    m = re.search(r"try again in ([\dhms.]+)", text or "")
+    got = _parse_reset(m.group(1)) if m else None
+    return got + 1 if got else None
 
 SYSTEM = """You are a bank fraud analyst working on an investigation that has already been decided.
 Rules:
@@ -38,10 +53,104 @@ def _fmt_money(x):
     return f"${x:,.2f}"
 
 
+def _parse_reset(text):
+    """Groq writes the bucket's refill time as "577ms", "7.86s" or "1m30s"."""
+    if not text:
+        return None
+    total, seen = 0.0, False
+    for value, unit in re.findall(r"([\d.]+)(ms|m|s|h)", text):
+        total += float(value) * {"ms": 0.001, "s": 1, "m": 60, "h": 3600}[unit]
+        seen = True
+    return total if seen else None
+
+
+class _TokenBudget:
+    """Throttle: never start a call that would exceed the provider's tokens-per-minute budget.
+
+    Estimating what a call will cost is too coarse to stay inside an 8,000/minute bucket (gpt-oss spends
+    reasoning tokens too), so once a response has reported `x-ratelimit-remaining-tokens` the budget follows
+    that number instead and only falls back to the sliding-window estimate before the first reply.
+    """
+
+    def __init__(self, budget=TPM_BUDGET, window=TPM_WINDOW_S):
+        self.budget, self.window, self.spent = budget, window, []
+        self.remaining, self.full_at = None, 0.0
+
+    def sync(self, remaining, reset_s):
+        """Record what the provider itself says is left, and when the bucket is full again."""
+        self.remaining = remaining
+        self.full_at = time.time() + (reset_s if reset_s is not None else self.window)
+
+    def wait_for(self, need):
+        need = min(need, int(self.budget * 0.95))
+        if self.remaining is not None:
+            while self.remaining < need:
+                sleep = max(self.full_at - time.time(), 0) + 1
+                print(f"  LLM budget: {self.remaining:,} tokens left of {self.budget:,}, need ~{need:,}; "
+                      f"waiting {sleep:.0f}s", flush=True)
+                time.sleep(sleep)
+                self.remaining = self.budget          # the bucket is full again after its reset
+            return
+        while True:
+            now = time.time()
+            self.spent = [(t, n) for t, n in self.spent if now - t < self.window]
+            used = sum(n for _, n in self.spent)
+            if used + need <= self.budget * 0.95 or not self.spent:
+                return
+            sleep = self.window - (now - self.spent[0][0]) + 0.5
+            print(f"  LLM budget: {used:,}/{self.budget:,} tokens this minute, waiting {sleep:.0f}s", flush=True)
+            time.sleep(max(sleep, 1))
+
+    def record(self, tokens):
+        self.spent.append((time.time(), tokens))
+        if self.remaining is not None:
+            self.remaining = max(self.remaining - tokens, 0)
+
+
+class _GroqDirect:
+    """Groq over plain HTTP, so the rate-limit headers are visible.
+
+    langchain_groq hides the response headers, and they carry the only exact statement of how much of the
+    tokens-per-minute bucket is left. Same interface as ChatGroq.invoke for the one call site below.
+    """
+
+    URL = "https://api.groq.com/openai/v1/chat/completions"
+
+    def __init__(self, model, budget, seed=7, temperature=0):
+        import requests
+        self._requests = requests
+        self.model, self.budget, self.seed, self.temperature = model, budget, seed, temperature
+        self.key = os.environ["GROQ_API_KEY"].strip()
+
+    def invoke(self, messages, max_tokens=700):
+        role = {"system": "system", "human": "user", "user": "user"}
+        body = {"model": self.model, "temperature": self.temperature, "seed": self.seed,
+                "max_tokens": max_tokens,
+                "messages": [{"role": role.get(r, r), "content": c} for r, c in messages]}
+        r = self._requests.post(self.URL, headers={"Authorization": f"Bearer {self.key}"}, json=body, timeout=120)
+        rem = r.headers.get("x-ratelimit-remaining-tokens")
+        if rem is not None:
+            self.budget.sync(int(rem), _parse_reset(r.headers.get("x-ratelimit-reset-tokens")))
+        if r.status_code != 200:
+            # the Retry-After header is the authoritative delay; restate it in the message the retry loop parses
+            after = r.headers.get("retry-after")
+            hint = f" Please try again in {after}s." if after else ""
+            raise RuntimeError(f"Error code: {r.status_code} - {r.text[:400]}{hint}")
+        data = r.json()
+        return _Reply(data["choices"][0]["message"].get("content") or "",
+                      {"total_tokens": data.get("usage", {}).get("total_tokens", 0)})
+
+
+class _Reply:
+    def __init__(self, content, usage_metadata):
+        self.content, self.usage_metadata = content, usage_metadata
+
+
 class TemplateWriter:
     """Deterministic writer: used when no LLM key is configured, and as the fallback when a call fails."""
     provider = "template (no LLM key configured)"
     tokens = 0
+    fallbacks = 0
 
     # ---------------------------------------------------------------- 1. tool selection (asks for nothing)
     def choose_tools(self, ctx, decision, findings, allowed):
@@ -49,7 +158,9 @@ class TemplateWriter:
 
     # ---------------------------------------------------------------- 2. explanation
     def write_case_text(self, ctx, decision, findings, rag, extras):
-        return {"summary": self.summary(ctx, decision, findings, rag), "uncertainty": "", "evidence": []}
+        # TemplateWriter.summary explicitly: a subclass whose summary() delegates back here would recurse
+        return {"summary": TemplateWriter.summary(self, ctx, decision, findings, rag), "uncertainty": "",
+                "evidence": []}
 
     def summary(self, ctx, decision, findings, rag):
         f = ctx["flagged"]
@@ -119,6 +230,8 @@ class LLMWriter(TemplateWriter):
 
     def __init__(self, model=None):
         self.tokens = 0
+        self.fallbacks = 0            # how many texts came from the template because a call failed
+        self.budget = _TokenBudget()
         self.provider = None
         if os.environ.get("ANTHROPIC_API_KEY", "").strip():
             import anthropic
@@ -130,24 +243,47 @@ class LLMWriter(TemplateWriter):
             self.client = ChatOpenAI(model=model or "gpt-4o-mini", temperature=0)
             self.provider = f"openai:{self.client.model_name}"
         elif os.environ.get("GROQ_API_KEY", "").strip():
-            from langchain_groq import ChatGroq
             name = model or os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
             # temperature 0 alone is not reproducible on this provider; seed as well
-            self.client = ChatGroq(model=name, temperature=0, model_kwargs={"seed": 7})
+            self.client = _GroqDirect(name, self.budget, seed=7, temperature=0)
             self.provider = f"groq:{name}"
         if not self.provider:
             raise RuntimeError("no LLM key configured")
 
     # ---------------------------------------------------------------- plumbing
-    def _call(self, prompt, max_tokens=700):
+    def _call(self, prompt, max_tokens=700, retries=4):
+        """Rate limits (429) are normal on a free tier: wait and retry before falling back to the template."""
+        for attempt in range(retries):
+            try:
+                return self._call_once(prompt, max_tokens)
+            except Exception as e:
+                text = str(e)
+                retryable = "429" in text or "rate limit" in text.lower() or "overloaded" in text.lower()
+                if not retryable or attempt == retries - 1:
+                    raise
+                # a token bucket that is already empty needs a full window, not a short backoff
+                wait = _retry_after(text) or (TPM_WINDOW_S + 2 if "token" in text.lower()
+                                              else RETRY_BASE_S * (2 ** attempt))
+                print(f"  LLM rate limited; retrying in {wait:.0f}s", flush=True)
+                time.sleep(min(wait, RETRY_MAX_S))
+        raise RuntimeError("unreachable")
+
+    def _call_once(self, prompt, max_tokens=700):
+        self.budget.wait_for(len(prompt) // 4 + max_tokens + 400)   # ~4 chars per token, plus the system prompt
         if self.provider.startswith("anthropic"):
             msg = self.client.messages.create(model=self.model, max_tokens=max_tokens, system=SYSTEM,
                                               messages=[{"role": "user", "content": prompt}])
-            self.tokens += msg.usage.input_tokens + msg.usage.output_tokens
+            used = msg.usage.input_tokens + msg.usage.output_tokens
+            self.tokens += used
+            self.budget.record(used)
             return "".join(b.text for b in msg.content if b.type == "text").strip()
-        res = self.client.invoke([("system", SYSTEM), ("human", prompt)])
+        msgs = [("system", SYSTEM), ("human", prompt)]
+        res = (self.client.invoke(msgs, max_tokens=max_tokens) if isinstance(self.client, _GroqDirect)
+               else self.client.invoke(msgs))
         usage = getattr(res, "usage_metadata", None) or {}
+        used = int(usage.get("total_tokens", 0)) or (len(prompt) // 4 + 200)
         self.tokens += int(usage.get("total_tokens", 0))
+        self.budget.record(used)
         return res.content.strip()
 
     @staticmethod
@@ -203,6 +339,7 @@ class LLMWriter(TemplateWriter):
                     out.append({"tool": tool, "params": params, "reason": reason[:300]})
             return out
         except Exception as e:
+            self.fallbacks += 1
             print(f"  LLM tool selection failed ({str(e)[:90]}); continuing with the standard investigation")
             return []
 
@@ -232,6 +369,7 @@ class LLMWriter(TemplateWriter):
                   if str(e.get("ref", "")) in sources and str(e.get("claim", "")).strip()]
             return {"summary": summary, "uncertainty": str(data.get("uncertainty", "")).strip(), "evidence": ev}
         except Exception as e:
+            self.fallbacks += 1
             print(f"  LLM case text failed ({str(e)[:90]}); using the template")
             return TemplateWriter.write_case_text(self, ctx, decision, findings, rag, extras)
 
@@ -252,6 +390,7 @@ class LLMWriter(TemplateWriter):
                 raise ValueError(f"narrative has {n} sentences")
             return text
         except Exception as e:
+            self.fallbacks += 1
             print(f"  LLM narrative failed ({str(e)[:90]}); using the template")
             return TemplateWriter.sar_narrative(self, ctx, decision, findings, rag, txns)
 

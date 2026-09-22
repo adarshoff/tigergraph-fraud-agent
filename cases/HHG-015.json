@@ -53,15 +53,21 @@
         "entity_ids": []
       },
       {
-        "claim": "Customer confirmation triggers policy R3 to close the case with no fraud.",
+        "claim": "The customer confirmed the transaction, triggering a CLOSE_NO_FRAUD action per policy R3.",
         "source": "document",
         "ref": "rag:policy:R3",
         "entity_ids": []
       },
       {
-        "claim": "The decision follows the same outcome as past cleared cases like CC-4206 where the cardholder confirmed the charge and the case was closed with no fraud.",
+        "claim": "Similar flagged transactions that were confirmed have been cleared with the same actions, e.g., case CC-4206.",
         "source": "document",
         "ref": "rag:case:CC-4206",
+        "entity_ids": []
+      },
+      {
+        "claim": "The device profile was new but no pattern of card\u2011not\u2011present fraud was identified, matching pattern 3 description.",
+        "source": "document",
+        "ref": "rag:pattern:3",
         "entity_ids": []
       }
     ],
@@ -70,7 +76,7 @@
       "CC-1313",
       "CC-0615"
     ],
-    "summary": "Transaction 3464869 ($599.94) on 2016-11-17 was flagged by the real\u2011time model (score 0.77). The cardholder confirmed the purchase, no similar prior activity or fraud pattern was found, and the case was created then automatically closed with no fraud. No regulatory report is required.",
+    "summary": "Transaction 3464869 ($599.94, online) on card C03042\u2011K1 was flagged by the model (score 0.77) but the customer confirmed the purchase. No prior similar activity or fraud pattern was found, and the verification response resolved the alert. The case was created and then closed with no fraud finding.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-015"
   },
@@ -118,6 +124,6 @@
   },
   "stop_reason": "A verification response settled the question (section 6): the customer confirmed it.",
   "tool_calls": 15,
-  "tokens": 3490,
-  "latency_s": 16.5
+  "tokens": 3516,
+  "latency_s": 1233.6
 }

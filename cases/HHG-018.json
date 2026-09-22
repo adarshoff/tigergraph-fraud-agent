@@ -40,13 +40,13 @@
         ]
       },
       {
-        "claim": "Blocking the card and creating a case follows the standard action set for confirmed fraud as defined in the actions policy.",
+        "claim": "Policy actions for confirmed fraud with low exposure require BLOCK_CARD and CREATE_CASE without filing a report.",
         "source": "document",
         "ref": "rag:policy:section:1",
         "entity_ids": []
       },
       {
-        "claim": "Past low\u2011value fraud cases such as CC\u20112649 were resolved with BLOCK_CARD and CREATE_CASE, providing precedent for this decision.",
+        "claim": "Past case CC\u20112649 applied the same actions (BLOCK_CARD, CREATE_CASE) for a confirmed fraud incident.",
         "source": "document",
         "ref": "rag:case:CC-2649",
         "entity_ids": []
@@ -58,7 +58,7 @@
       "CC-4942",
       "CC-4721"
     ],
-    "summary": "The $39.08 in\u2011person purchase on 2016-11-27 was identified as fraudulent account takeover with a 0.97 probability. The card C02354\u2011K2 has been blocked and an automatic fraud case has been created. No regulatory report is required because the exposure is below $1,000 and there are no linked devices or customers.",
+    "summary": "The $39.08 in\u2011person purchase on 2016\u201111\u201127 was identified as fraudulent, matching an account\u2011takeover pattern with a 0.97 probability. The card C02354\u2011K2 has been blocked and an automatic case has been created. No regulatory report is required because the exposure is below $1,000 and there are no linked devices or customers.",
     "written_to_graph": true,
     "graph_case_id": "CASE-2016-018"
   },
@@ -100,6 +100,6 @@
   },
   "stop_reason": "Stopped: the customer's denial is corroborated by independent graph/model evidence (model_elevated); probability 0.97. Further steps would not change the R2 actions.",
   "tool_calls": 12,
-  "tokens": 3807,
-  "latency_s": 36.0
+  "tokens": 3821,
+  "latency_s": 31.7
 }
