@@ -23,6 +23,9 @@ derived/*
 !derived/model_prior.json
 !derived/run_summary.json
 !derived/wcc_query.json
+# recorded runs: small, and they let the demo be rehearsed without spending tokens
+!derived/runs/
+!derived/runs/*.json
 
 # ---- run logs and scratch work
 *_log.txt

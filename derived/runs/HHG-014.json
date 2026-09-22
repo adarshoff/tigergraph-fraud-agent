@@ -1,0 +1,542 @@
+{
+ "case_id": "HHG-014",
+ "recorded_at": "2026-09-22T14:48:28+00:00",
+ "seconds": 112.0,
+ "tokens": 6547,
+ "tool_calls": 16,
+ "events": [
+  {
+   "at": 1.81,
+   "event": {
+    "type": "start",
+    "case_id": "HHG-014",
+    "trigger_type": "analyst_request",
+    "trigger_text": "Analyst request: several cards this month show purchases from the same unusual device profile. Review transaction 3478561 on card C13487-K1 and look for related activity.",
+    "card_id": "C13487-K1",
+    "writer": "groq:openai/gpt-oss-120b"
+   }
+  },
+  {
+   "at": 2.39,
+   "event": {
+    "type": "step_start",
+    "step": "trigger"
+   }
+  },
+  {
+   "at": 4.71,
+   "event": {
+    "type": "tool_call",
+    "step": "trigger",
+    "tool": "mcp:get_node:Transaction",
+    "params": {
+     "id": "3478561"
+    },
+    "seconds": 1.65
+   }
+  },
+  {
+   "at": 4.71,
+   "event": {
+    "type": "tool_call",
+    "step": "trigger",
+    "tool": "mcp:card_window",
+    "params": {
+     "card": "['C13487-K1']",
+     "center": "2016-11-22 16:11:00",
+     "hours": "48",
+     "cutoff": "2016-11-22 20:11:00"
+    },
+    "seconds": 0.67
+   }
+  },
+  {
+   "at": 4.71,
+   "event": {
+    "type": "step_end",
+    "step": "trigger",
+    "seconds": 2.32,
+    "tool_calls": 2,
+    "note": ""
+   }
+  },
+  {
+   "at": 4.74,
+   "event": {
+    "type": "step_start",
+    "step": "investigate"
+   }
+  },
+  {
+   "at": 64.55,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:device_ring",
+    "params": {
+     "txn": "['3478561']",
+     "cutoff": "2016-11-22 20:11:00",
+     "window_days": "14",
+     "baseline_days": "30"
+    },
+    "seconds": 0.71
+   }
+  },
+  {
+   "at": 64.55,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:clear_card_device",
+    "params": {},
+    "seconds": 0.45
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:build_card_device",
+    "params": {
+     "start": "2016-10-23 20:11:00",
+     "cutoff": "2016-11-22 20:11:00",
+     "min_cards": "2",
+     "max_cards": "30",
+     "anon_only": "True"
+    },
+    "seconds": 0.56
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:GDBMS_ALGO_community_wcc_1499001525",
+    "params": {
+     "print_limit": "1000000",
+     "print_results": "True",
+     "result_attribute": "",
+     "file_path": ""
+    },
+    "seconds": 28.21
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:card_device_edges",
+    "params": {},
+    "seconds": 1.42
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:structuring",
+    "params": {
+     "card": "['C13487-K1']",
+     "since": "2016-11-15 20:11:00",
+     "cutoff": "2016-11-22 20:11:00",
+     "lo": "400.0",
+     "hi": "500.0",
+     "window_min": "60",
+     "min_n": "3"
+    },
+    "seconds": 0.63
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:card_testing",
+    "params": {
+     "card": "['C13487-K1']",
+     "since": "2016-11-15 20:11:00",
+     "cutoff": "2016-11-22 20:11:00",
+     "small_max": "5.0",
+     "window_min": "60",
+     "min_n": "3",
+     "follow_hours": "24"
+    },
+    "seconds": 0.65
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:card_profile",
+    "params": {
+     "card": "['C13487-K1']",
+     "cutoff": "2016-11-22 16:11:00"
+    },
+    "seconds": 0.64
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:recurring_check",
+    "params": {
+     "txn": "['3478561']",
+     "cutoff": "2016-11-22 20:11:00",
+     "abs_tol": "1.0",
+     "rel_tol": "0.02"
+    },
+    "seconds": 0.69
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:similar_cases",
+    "params": {
+     "txn": "['3478561']",
+     "cutoff": "2016-11-22 20:11:00",
+     "max_per_relation": "10"
+    },
+    "seconds": 0.68
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:case_signatures",
+    "params": {
+     "cutoff": "2016-11-22 20:11:00",
+     "min_txns": "3"
+    },
+    "seconds": 16.57
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:episode",
+    "params": {
+     "txn": "['3478561']",
+     "cutoff": "2016-11-22 20:11:00",
+     "hours": "48",
+     "prior_r": "0.19878295138017488",
+     "min_prob": "0.3",
+     "ring_profiles": "['SM-G935F Build/NRD90M | Android 7.0 | chrome 62.0 for android | 1920x1080']",
+     "seed_txns": "['3460634', '3478561']"
+    },
+    "seconds": 0.7
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "step_end",
+    "step": "investigate",
+    "seconds": 59.81,
+    "tool_calls": 14,
+    "note": "detectors fired: ring, profile_fit, new_device, similar_cases, signature_cases, episode"
+   }
+  },
+  {
+   "at": 64.56,
+   "event": {
+    "type": "step_start",
+    "step": "extra_tools"
+   }
+  },
+  {
+   "at": 70.85,
+   "event": {
+    "type": "step_end",
+    "step": "extra_tools",
+    "seconds": 6.29,
+    "tool_calls": 14,
+    "note": "LLM requested no extra tools"
+   }
+  },
+  {
+   "at": 70.86,
+   "event": {
+    "type": "step_start",
+    "step": "assess"
+   }
+  },
+  {
+   "at": 70.87,
+   "event": {
+    "type": "step_end",
+    "step": "assess",
+    "seconds": 0.01,
+    "tool_calls": 14,
+    "note": ""
+   }
+  },
+  {
+   "at": 70.88,
+   "event": {
+    "type": "step_start",
+    "step": "request_evidence"
+   }
+  },
+  {
+   "at": 70.88,
+   "event": {
+    "type": "step_end",
+    "step": "request_evidence",
+    "seconds": 0.0,
+    "tool_calls": 14,
+    "note": ""
+   }
+  },
+  {
+   "at": 70.88,
+   "event": {
+    "type": "step_start",
+    "step": "re_decide"
+   }
+  },
+  {
+   "at": 70.88,
+   "event": {
+    "type": "step_end",
+    "step": "re_decide",
+    "seconds": 0.0,
+    "tool_calls": 14,
+    "note": ""
+   }
+  },
+  {
+   "at": 70.9,
+   "event": {
+    "type": "step_start",
+    "step": "explain"
+   }
+  },
+  {
+   "at": 110.0,
+   "event": {
+    "type": "tool_call",
+    "step": "explain",
+    "tool": "mcp:rag_search",
+    "params": {
+     "query_vector": "[0.250952, -0.012531, -0.117655, -0.113689, -0.139036, 0.162791, -0.032685, 0.02",
+     "k": "4",
+     "doc_types": "['policy', 'pattern', 'regulatory']"
+    },
+    "seconds": 0.43
+   }
+  },
+  {
+   "at": 110.0,
+   "event": {
+    "type": "tool_call",
+    "step": "explain",
+    "tool": "mcp:rag_search",
+    "params": {
+     "query_vector": "[0.250952, -0.012531, -0.117655, -0.113689, -0.139036, 0.162791, -0.032685, 0.02",
+     "k": "4",
+     "doc_types": "['case_note']"
+    },
+    "seconds": 0.57
+   }
+  },
+  {
+   "at": 110.0,
+   "event": {
+    "type": "step_end",
+    "step": "explain",
+    "seconds": 39.1,
+    "tool_calls": 16,
+    "note": "summary and citations written from the retrieved context"
+   }
+  },
+  {
+   "at": 110.01,
+   "event": {
+    "type": "step_start",
+    "step": "write_case"
+   }
+  },
+  {
+   "at": 113.3,
+   "event": {
+    "type": "step_end",
+    "step": "write_case",
+    "seconds": 3.29,
+    "tool_calls": 16,
+    "note": "InvestigationCase written to the graph"
+   }
+  },
+  {
+   "at": 113.3,
+   "event": {
+    "type": "step_start",
+    "step": "memory"
+   }
+  },
+  {
+   "at": 113.84,
+   "event": {
+    "type": "step_end",
+    "step": "memory",
+    "seconds": 0.54,
+    "tool_calls": 16,
+    "note": "case summary added to the vector store"
+   }
+  },
+  {
+   "at": 113.84,
+   "event": {
+    "type": "decision",
+    "verdict": "fraud",
+    "fraud_probability": 0.953,
+    "probability_before_evidence": 0.953,
+    "pattern": "undocumented",
+    "branch": "pattern",
+    "exposure_usd": 187.33,
+    "affected": [
+     "3460634",
+     "3478561"
+    ],
+    "connected_cards": [
+     "C01289-K1",
+     "C01996-K2",
+     "C02910-K1",
+     "C02975-K1",
+     "C03676-K2",
+     "C04108-K2",
+     "C04274-K1",
+     "C05448-K2",
+     "C06710-K1",
+     "C08168-K1",
+     "C09049-K1",
+     "C09906-K1",
+     "C09975-K1",
+     "C10193-K2",
+     "C10326-K1",
+     "C11082-K1",
+     "C11670-K2",
+     "C12796-K1",
+     "C13291-K1"
+    ],
+    "rules": [
+     "3a",
+     "R6",
+     "R9",
+     "\u00a76"
+    ],
+    "stop_reason": "Stopped: ring found in the graph with 5 further independent signal(s); probability 0.95 is at or above 0.85 (section 6).",
+    "sar": true,
+    "contributions": [
+     {
+      "name": "model",
+      "delta": -1.99,
+      "text": "case-memory model: raw 0.367 -> corrected 0.104 -> calibrated 0.120"
+     },
+     {
+      "name": "ring",
+      "delta": 3.0,
+      "text": "ring: 20 cards on one anonymous-proxy device, $3,778.14"
+     },
+     {
+      "name": "signature_history",
+      "delta": 1.0,
+      "text": "2 confirmed cases"
+     },
+     {
+      "name": "anon_proxy",
+      "delta": 0.5,
+      "text": "anonymous/hidden proxy"
+     },
+     {
+      "name": "profile_misfit",
+      "delta": 0.5,
+      "text": "outside card history (product)"
+     }
+    ],
+    "initial": [
+     {
+      "action": "BLOCK_CARD",
+      "route": "L1",
+      "reason": "R6/R9 and bank precedent (CC-2649 and every confirmed-fraud case blocked the card): exposure $187.33 <= $2,500"
+     },
+     {
+      "action": "CREATE_CASE",
+      "route": "auto",
+      "reason": "3a: fraud probability above 0.30; case written to the graph"
+     },
+     {
+      "action": "FILE_REPORT",
+      "route": "L2",
+      "reason": "3a: fraud and activity connects to a shared device profile used by other cards (R6); coordinated or undocumented pattern (R9)"
+     },
+     {
+      "action": "MONITOR_CONNECTED_CARDS",
+      "route": "auto",
+      "reason": "R6: device profile shared by 20 cards; monitor the other 19"
+     },
+     {
+      "action": "ESCALATE_TO_ANALYST",
+      "route": "auto",
+      "reason": "R9: coordinated abuse across customers that fits no known pattern"
+     }
+    ],
+    "final": [
+     {
+      "action": "BLOCK_CARD",
+      "route": "L1",
+      "reason": "R6/R9 and bank precedent (CC-2649 and every confirmed-fraud case blocked the card): exposure $187.33 <= $2,500"
+     },
+     {
+      "action": "CREATE_CASE",
+      "route": "auto",
+      "reason": "3a: fraud probability above 0.30; case written to the graph"
+     },
+     {
+      "action": "FILE_REPORT",
+      "route": "L2",
+      "reason": "3a: fraud and activity connects to a shared device profile used by other cards (R6); coordinated or undocumented pattern (R9)"
+     },
+     {
+      "action": "MONITOR_CONNECTED_CARDS",
+      "route": "auto",
+      "reason": "R6: device profile shared by 20 cards; monitor the other 19"
+     },
+     {
+      "action": "ESCALATE_TO_ANALYST",
+      "route": "auto",
+      "reason": "R9: coordinated abuse across customers that fits no known pattern"
+     }
+    ],
+    "what_changed": "nothing"
+   }
+  },
+  {
+   "at": 113.84,
+   "event": {
+    "type": "done",
+    "seconds": 112.0,
+    "tool_calls": 16,
+    "tokens": 6547,
+    "summary": "Transaction 3478561 on card C13487-K1 ($74.96, online, product C, 2016-11-22) was classified as fraud with 0.95 probability. The purchase originated from device profile SM-G935F, which was used by 20 other cards in a narrow time window, indicating a shared origin and coordinated abuse that does not match any documented pattern. The card has been blocked, a case created, a report filed, connected cards are being monitored, and the matter escalated to an analyst.",
+    "uncertainty": "",
+    "graph_case_id": "CASE-2016-014"
+   }
+  }
+ ]
+}

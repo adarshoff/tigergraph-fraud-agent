@@ -292,6 +292,14 @@ app.py                         # Streamlit dashboard
 - Approval flow verified end to end on 2026-09-22: clicking "Approve L1" on HHG-006 in the browser wrote
   `approval_status=partially_approved` + the BLOCK_CARD entry to InvestigationCase CASE-2016-006, and it survived
   an API restart. FILE_REPORT (L2) stays pending, so the status is correctly partial.
+- **Approvals are the analyst's input, so no test may leave one behind.** `python scripts/reset_approvals.py`
+  reports what is set (dry run) and `--apply` clears every InvestigationCase back to pending (`--keep ID` spares
+  one). Run it before a submission or a demo; after the last run the queue reads 20/20 pending.
+- A live run holds the backend's graph lock for its whole duration. Reads now wait LOCK_WAIT_S (0.5 s) and then
+  serve the cached approvals, so the queue and the case dropdown stay responsive mid-run instead of freezing.
+- Recorded run committed for the demo: `derived/runs/HHG-014.json` (37 events, 112 s, 6,547 tokens when recorded).
+  `.gitignore` whitelists `derived/runs/*.json` so a rehearsal needs no quota. Replay reproduces the live screen
+  exactly: same steps, same event feed, same decision panel.
 - The graph explorer has a time slider on BOTH panels: the ring (cards appearing one use at a time, HHG-014) and
   the burst timeline (HHG-006's 4 structuring charges revealing against normal traffic, running total $1,906.07).
 - `agent/llm.py`: LLMWriter.summary delegates to write_case_text, so the template fallback must call

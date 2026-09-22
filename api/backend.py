@@ -18,6 +18,7 @@ DERIVED = ROOT / "derived"
 APPROVABLE = {"L1", "L2"}
 GRAPH_RETRY_S = 20               # after a graph failure, serve from the case files for this long
 APPROVAL_CACHE_S = 3             # the queue reads all 20 cases' approvals in one call, briefly cached
+LOCK_WAIT_S = 0.5                # how long a read waits for the graph lock before serving cached data
 APPROVALS_QUERY = ("INTERPRET QUERY () FOR GRAPH {graph} {{ S = {{InvestigationCase.*}}; R = SELECT s FROM S:s; "
                    "PRINT R[R.approval_status, R.approvals, R.approved_at]; }}")
 RUNS = DERIVED / "runs"          # recorded SSE runs, replayed by the live screen without spending tokens
@@ -271,14 +272,19 @@ class Backend:
         rows = {}
         tools = self.graph() if self.graph_ok() else None
         if tools is not None:
+            # A live investigation holds the lock for its whole run. The queue must not freeze behind it:
+            # serve the last known approvals instead of waiting, and refresh on the next request.
+            if not self.lock.acquire(timeout=LOCK_WAIT_S):
+                return self._approvals if self._approvals is not None else {}
             try:
-                with self.lock:
-                    # one interpreted query, not 20 vertex reads: getVerticesById loops per id (5.7 s for 20)
-                    got = tools.conn.runInterpretedQuery(APPROVALS_QUERY.format(graph=tools.graph))[0]["R"]
+                # one interpreted query, not 20 vertex reads: getVerticesById loops per id (5.7 s for 20)
+                got = tools.conn.runInterpretedQuery(APPROVALS_QUERY.format(graph=tools.graph))[0]["R"]
                 rows = {v["v_id"]: {k.split(".", 1)[-1]: val for k, val in v["attributes"].items()} for v in got}
             except Exception as e:
                 self.graph_down(e)
                 rows = {}
+            finally:
+                self.lock.release()
         self._approvals, self._approvals_until = rows, time.time() + APPROVAL_CACHE_S
         return rows
 
