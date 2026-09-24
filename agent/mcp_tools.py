@@ -37,12 +37,14 @@ class _Loop:
 
 def _payload(result):
     """MCP tool result -> the data the TigerGraph tool returned (structured content, else its ```json block)."""
+    text = "\n".join(c.text for c in getattr(result, "content", []) if getattr(c, "type", "") == "text")
+    # isError FIRST: a failed call also carries structuredContent, and returning that silently turns a dead
+    # graph into empty evidence - a detector would simply not fire instead of the caller seeing the failure.
+    if getattr(result, "isError", False):
+        raise RuntimeError(f"MCP tool error: {text[:400] or str(getattr(result, 'structuredContent', ''))[:400]}")
     data = getattr(result, "structuredContent", None)
     if isinstance(data, dict) and data:
         return data.get("data", data)
-    text = "\n".join(c.text for c in getattr(result, "content", []) if getattr(c, "type", "") == "text")
-    if getattr(result, "isError", False):
-        raise RuntimeError(f"MCP tool error: {text[:400]}")
     blocks = re.findall(r"```json\s*(.*?)```", text, re.S)
     for b in reversed(blocks):
         try:

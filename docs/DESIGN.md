@@ -1,4 +1,7 @@
-# TigerGraph Agentic Fraud Investigation — project brief
+# Sentinel — design notes
+
+How the agent works, what we verified, and the mistakes that cost us time.
+Written as we built it, so it doubles as the engineering record for the submission.
 
 Hackathon: TigerGraph × Hacker House Goa 2026 (partner trial). Goal: get selected.
 Read `README.md` (dataset README) fully before coding: it contains the Fraud Policy (R1–R10, approval routes,
@@ -304,12 +307,3 @@ app.py                         # Streamlit dashboard
   the burst timeline (HHG-006's 4 structuring charges revealing against normal traffic, running total $1,906.07).
 - `agent/llm.py`: LLMWriter.summary delegates to write_case_text, so the template fallback must call
   `TemplateWriter.summary(self, ...)` explicitly or it recurses (this crashed a full run once).
-
-## Rules for working
-- Policy decisions come from `agent/policy.py` (deterministic code), not from the LLM. The LLM writes summaries,
-  evidence claims and SAR narratives.
-- Every case file must have both `initial` and `final` actions and `what_changed`. Simulated customer and analyst
-  replies go in `evidence_requests` with the stated assumption.
-- Record real `tool_calls`, `tokens`, `latency_s`.
-- Validate all 20 JSON files against the README field list before calling anything done.
-- Work phase by phase; show results and wait for confirmation between phases.

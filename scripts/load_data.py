@@ -29,7 +29,7 @@ GSQL = ROOT / "gsql"
 TX, ID, CC, CP = "transactions.csv", "identity.csv", "closed_cases_history.csv", "case_pack.csv"
 SCORES_GZ = "model_scores_nov_dec.csv.gz"
 
-# card_id rule (CLAUDE.md finding 1): dense rank of the customer's distinct card6 values in this order
+# card_id rule (docs/DESIGN.md finding 1): dense rank of the customer's distinct card6 values in this order
 CARD6_ORDER = {"": 0, "credit": 1, "debit": 2, "charge card": 3, "debit or credit": 4}
 
 # job name -> (file relative to ROOT, header names the positional $N columns in loading_jobs.gsql rely on)

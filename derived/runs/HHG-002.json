@@ -1,0 +1,420 @@
+{
+ "case_id": "HHG-002",
+ "recorded_at": "2026-09-24T15:03:52+00:00",
+ "seconds": 11.0,
+ "tokens": 4069,
+ "tool_calls": 11,
+ "events": [
+  {
+   "at": 0.47,
+   "event": {
+    "type": "start",
+    "case_id": "HHG-002",
+    "trigger_type": "risk_score",
+    "trigger_text": "Real-time model scored transaction 3478782 ($292.36, online) at 0.79. Review and decide.",
+    "card_id": "C11891-K1",
+    "writer": "groq:openai/gpt-oss-120b"
+   }
+  },
+  {
+   "at": 0.6,
+   "event": {
+    "type": "step_start",
+    "step": "trigger"
+   }
+  },
+  {
+   "at": 1.78,
+   "event": {
+    "type": "tool_call",
+    "step": "trigger",
+    "tool": "mcp:get_node:Transaction",
+    "params": {
+     "id": "3478782"
+    },
+    "seconds": 0.71
+   }
+  },
+  {
+   "at": 1.78,
+   "event": {
+    "type": "tool_call",
+    "step": "trigger",
+    "tool": "mcp:card_window",
+    "params": {
+     "card": "['C11891-K1']",
+     "center": "2016-11-22 17:27:07",
+     "hours": "48",
+     "cutoff": "2016-11-22 23:27:07"
+    },
+    "seconds": 0.47
+   }
+  },
+  {
+   "at": 1.78,
+   "event": {
+    "type": "step_end",
+    "step": "trigger",
+    "seconds": 1.17,
+    "tool_calls": 2,
+    "note": ""
+   }
+  },
+  {
+   "at": 1.78,
+   "event": {
+    "type": "step_start",
+    "step": "investigate"
+   }
+  },
+  {
+   "at": 5.1,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:device_ring",
+    "params": {
+     "txn": "['3478782']",
+     "cutoff": "2016-11-22 23:27:07",
+     "window_days": "14",
+     "baseline_days": "30"
+    },
+    "seconds": 0.47
+   }
+  },
+  {
+   "at": 5.1,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:structuring",
+    "params": {
+     "card": "['C11891-K1']",
+     "since": "2016-11-15 23:27:07",
+     "cutoff": "2016-11-22 23:27:07",
+     "lo": "400.0",
+     "hi": "500.0",
+     "window_min": "60",
+     "min_n": "3"
+    },
+    "seconds": 0.47
+   }
+  },
+  {
+   "at": 5.1,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:card_testing",
+    "params": {
+     "card": "['C11891-K1']",
+     "since": "2016-11-15 23:27:07",
+     "cutoff": "2016-11-22 23:27:07",
+     "small_max": "5.0",
+     "window_min": "60",
+     "min_n": "3",
+     "follow_hours": "24"
+    },
+    "seconds": 0.47
+   }
+  },
+  {
+   "at": 5.1,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:card_profile",
+    "params": {
+     "card": "['C11891-K1']",
+     "cutoff": "2016-11-22 17:27:07"
+    },
+    "seconds": 0.49
+   }
+  },
+  {
+   "at": 5.1,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:recurring_check",
+    "params": {
+     "txn": "['3478782']",
+     "cutoff": "2016-11-22 23:27:07",
+     "abs_tol": "1.0",
+     "rel_tol": "0.02"
+    },
+    "seconds": 0.47
+   }
+  },
+  {
+   "at": 5.1,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:similar_cases",
+    "params": {
+     "txn": "['3478782']",
+     "cutoff": "2016-11-22 23:27:07",
+     "max_per_relation": "10"
+    },
+    "seconds": 0.47
+   }
+  },
+  {
+   "at": 5.1,
+   "event": {
+    "type": "tool_call",
+    "step": "investigate",
+    "tool": "mcp:episode",
+    "params": {
+     "txn": "['3478782']",
+     "cutoff": "2016-11-22 23:27:07",
+     "hours": "48",
+     "prior_r": "0.19878295138017488",
+     "min_prob": "0.3",
+     "ring_profiles": "['__none__']",
+     "seed_txns": "['__none__']"
+    },
+    "seconds": 0.5
+   }
+  },
+  {
+   "at": 5.1,
+   "event": {
+    "type": "step_end",
+    "step": "investigate",
+    "seconds": 3.33,
+    "tool_calls": 9,
+    "note": "detectors fired: profile_fit, similar_cases"
+   }
+  },
+  {
+   "at": 5.11,
+   "event": {
+    "type": "step_start",
+    "step": "extra_tools"
+   }
+  },
+  {
+   "at": 6.93,
+   "event": {
+    "type": "step_end",
+    "step": "extra_tools",
+    "seconds": 1.83,
+    "tool_calls": 9,
+    "note": "LLM requested no extra tools"
+   }
+  },
+  {
+   "at": 6.93,
+   "event": {
+    "type": "step_start",
+    "step": "assess"
+   }
+  },
+  {
+   "at": 6.94,
+   "event": {
+    "type": "step_end",
+    "step": "assess",
+    "seconds": 0.0,
+    "tool_calls": 9,
+    "note": ""
+   }
+  },
+  {
+   "at": 6.94,
+   "event": {
+    "type": "step_start",
+    "step": "request_evidence"
+   }
+  },
+  {
+   "at": 6.94,
+   "event": {
+    "type": "step_end",
+    "step": "request_evidence",
+    "seconds": 0.0,
+    "tool_calls": 9,
+    "note": ""
+   }
+  },
+  {
+   "at": 6.94,
+   "event": {
+    "type": "step_start",
+    "step": "re_decide"
+   }
+  },
+  {
+   "at": 6.94,
+   "event": {
+    "type": "step_end",
+    "step": "re_decide",
+    "seconds": 0.0,
+    "tool_calls": 9,
+    "note": ""
+   }
+  },
+  {
+   "at": 6.94,
+   "event": {
+    "type": "step_start",
+    "step": "explain"
+   }
+  },
+  {
+   "at": 9.97,
+   "event": {
+    "type": "tool_call",
+    "step": "explain",
+    "tool": "mcp:rag_search",
+    "params": {
+     "query_vector": "[0.249196, 0.165393, -0.061905, -0.063191, 0.12574, 0.03178, -0.025948, 0.011027",
+     "k": "4",
+     "doc_types": "['policy', 'pattern', 'regulatory']"
+    },
+    "seconds": 0.25
+   }
+  },
+  {
+   "at": 9.97,
+   "event": {
+    "type": "tool_call",
+    "step": "explain",
+    "tool": "mcp:rag_search",
+    "params": {
+     "query_vector": "[0.249196, 0.165393, -0.061905, -0.063191, 0.12574, 0.03178, -0.025948, 0.011027",
+     "k": "4",
+     "doc_types": "['case_note']"
+    },
+    "seconds": 0.25
+   }
+  },
+  {
+   "at": 9.97,
+   "event": {
+    "type": "step_end",
+    "step": "explain",
+    "seconds": 3.04,
+    "tool_calls": 11,
+    "note": "summary and citations written from the retrieved context"
+   }
+  },
+  {
+   "at": 9.97,
+   "event": {
+    "type": "step_start",
+    "step": "write_case"
+   }
+  },
+  {
+   "at": 11.19,
+   "event": {
+    "type": "step_end",
+    "step": "write_case",
+    "seconds": 1.22,
+    "tool_calls": 11,
+    "note": "InvestigationCase written to the graph"
+   }
+  },
+  {
+   "at": 11.2,
+   "event": {
+    "type": "step_start",
+    "step": "memory"
+   }
+  },
+  {
+   "at": 11.45,
+   "event": {
+    "type": "step_end",
+    "step": "memory",
+    "seconds": 0.26,
+    "tool_calls": 11,
+    "note": "case summary added to the vector store"
+   }
+  },
+  {
+   "at": 11.45,
+   "event": {
+    "type": "decision",
+    "verdict": "fraud",
+    "fraud_probability": 0.85,
+    "probability_before_evidence": 0.875,
+    "pattern": "card_not_present_fraud",
+    "branch": "risk: verified -> denied",
+    "exposure_usd": 292.36,
+    "affected": [
+     "3478782"
+    ],
+    "connected_cards": [],
+    "rules": [
+     "3a",
+     "R1",
+     "R2"
+    ],
+    "stop_reason": "A verification response settled the question (section 6): the customer denied it.",
+    "sar": false,
+    "contributions": [
+     {
+      "name": "model",
+      "delta": 1.45,
+      "text": "case-memory model: raw 0.875 -> corrected 0.583 -> calibrated 0.810"
+     },
+     {
+      "name": "profile_misfit",
+      "delta": 0.5,
+      "text": "outside card history (amount_band)"
+     }
+    ],
+    "initial": [
+     {
+      "action": "VERIFY_WITH_CUSTOMER",
+      "route": "auto",
+      "reason": "R1: probability 0.88 < 0.70 on weak signals; verify before any block"
+     },
+     {
+      "action": "CREATE_CASE",
+      "route": "auto",
+      "reason": "3a: evidence requested and probability >= 0.30"
+     }
+    ],
+    "final": [
+     {
+      "action": "BLOCK_CARD",
+      "route": "L1",
+      "reason": "R2: customer denied; exposure $292.36 <= $2,500"
+     },
+     {
+      "action": "CREATE_CASE",
+      "route": "auto",
+      "reason": "R2: fraud case written to the graph"
+     }
+    ],
+    "what_changed": "The customer denied the purchase; probability 0.88 -> 0.85, so block and case (R2)."
+   }
+  },
+  {
+   "at": 11.45,
+   "event": {
+    "type": "evidence_request",
+    "request_type": "customer_validation",
+    "asked_after_step": 3,
+    "assumed_response": "The customer says they did not make the purchase and still has the card (rule: pre-reply probability 0.88 >= 0.6)."
+   }
+  },
+  {
+   "at": 11.45,
+   "event": {
+    "type": "done",
+    "seconds": 11.0,
+    "tool_calls": 11,
+    "tokens": 4069,
+    "summary": "Transaction 3478782 on card C11891-K1 for $292.36 was flagged with a model score of 0.79. The customer denied the charge, satisfying the verification response requirement for fraud. The case is classified as card_not_present_fraud with probability 0.85. The card is blocked at level L1 and an automatic case is created. No regulatory report is required because exposure is below $1,000 and there are no linked devices or customers.",
+    "uncertainty": "",
+    "graph_case_id": "CASE-2016-002"
+   }
+  }
+ ]
+}

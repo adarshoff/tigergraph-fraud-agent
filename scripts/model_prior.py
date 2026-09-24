@@ -1,5 +1,5 @@
 """
-model_prior.py - negative-sampling rate of the case-memory model, for prior correction (CLAUDE.md).
+model_prior.py - negative-sampling rate of the case-memory model, for prior correction (docs/DESIGN.md).
 
 The model was trained with NEG_SAMPLE no-case Jul-Oct transactions drawn from a pool of all Jul-Oct transactions
 that appear in no closed case. Its raw scores are corrected with r = NEG_SAMPLE / len(pool):

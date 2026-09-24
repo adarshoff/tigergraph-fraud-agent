@@ -1,0 +1,12 @@
+# Paste into the Savanna GSQL editor during the demo: proves the agent's case really is in the graph.
+# Swap HHG-014 for any case id.
+INTERPRET QUERY () FOR GRAPH FraudGraph {
+  S = {InvestigationCase.*};
+  R = SELECT s FROM S:s WHERE s.alert_id == "HHG-014";
+  PRINT R[R.case_id, R.verdict, R.fraud_probability, R.pattern, R.exposure_usd,
+          R.status, R.sar_filed, R.final_actions, R.approval_status] AS TheCase;
+  C = SELECT t FROM R:r -(CASE_TXN:e)- Transaction:t;
+  PRINT C.size() AS TransactionsInTheCase;
+  K = SELECT c FROM R:r -(CASE_CARD:e)- BankCard:c;
+  PRINT K.size() AS ConnectedCards;
+}

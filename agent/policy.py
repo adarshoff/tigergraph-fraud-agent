@@ -66,9 +66,9 @@ DETECTOR_WEIGHTS = {                  # log-odds added when the evidence is pres
 DENY_ASSUME_MIN, CONFIRM_ASSUME_MAX = 0.60, 0.35   # simulated reply to VERIFY: deny / confirm / no reply
 LEGIT_MODEL_MAX = 0.05                # calibrated model probability that counts as a legitimate signal
 MODEL_ELEVATED_MIN = 0.10             # calibrated probability ~3x the traffic base rate: corroborates a denial
-FRAUD_MODEL_MIN_CORRECTED = 0.30      # CLAUDE.md branch A threshold (prior-corrected score)
+FRAUD_MODEL_MIN_CORRECTED = 0.30      # docs/DESIGN.md branch A threshold (prior-corrected score)
 STRONG_LEGIT_MIN = 3                  # branch C: >= 3 legitimate signals incl. the exact device -> customer recognises
-BRANCH_C_RANGE = (0.25, 0.40)         # CLAUDE.md branch C fraud_probability range
+BRANCH_C_RANGE = (0.25, 0.40)         # docs/DESIGN.md branch C fraud_probability range
 ASKED_AFTER_STEP = 3                  # workflow: 1 trigger, 2 investigate (graph), 3 assess -> evidence request
 
 
@@ -398,7 +398,7 @@ def decide(ctx, findings, cal):
         return pack("fraud", p, "escalated" if "ESCALATE_TO_ANALYST" in final else "closed_fraud", "pattern", stop,
                     pattern)
 
-    # ------------------------------------------------ 2. CUSTOMER DENIAL: branches A / B / C (CLAUDE.md design)
+    # ------------------------------------------------ 2. CUSTOMER DENIAL: branches A / B / C (docs/DESIGN.md design)
     if trigger == "customer_report":
         recurring = _f(F, "recurring")["fired"]
         a_signals = [n for n in fraud_names if n != "customer_denial"]
@@ -437,7 +437,7 @@ def decide(ctx, findings, cal):
                 pattern)
         if not a_signals and n_legit >= 2:                               # branch C
             lo_c, hi_c = BRANCH_C_RANGE
-            pc = p0 = min(max(p0, lo_c), hi_c)          # CLAUDE.md branch C range, before and after
+            pc = p0 = min(max(p0, lo_c), hi_c)          # docs/DESIGN.md branch C range, before and after
             initial.update({"VERIFY_WITH_CUSTOMER": "R1: the denial is the only fraud signal and probability "
                                                     f"{pc:.2f} < 0.70; verify with merchant, date and device details",
                             "CREATE_CASE": "3a: customer disputes a charge",

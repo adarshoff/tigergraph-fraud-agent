@@ -28,7 +28,7 @@ TEST_SMALL, TEST_WINDOW_MIN, TEST_MIN_N, TEST_FOLLOW_H = 5.0, 60, 3, 24      # R
 LOOKBACK_DAYS = 7              # structuring / card-testing search window before the cutoff
 NEAR_FLAG_H = 48               # a pattern must be within 48 h of the flagged txn to belong to this alert
 EPISODE_HOURS = 48             # README: CNP bursts of 2-4 within 48 h; closed-case CNP span median 1.5 h
-EPISODE_MIN_PROB = 0.30        # prior-corrected score threshold (same as CLAUDE.md branch A)
+EPISODE_MIN_PROB = 0.30        # prior-corrected score threshold (same as docs/DESIGN.md branch A)
 REGION_NEAR_H, TRIP_DAYS = 2.0, 3
 AGGREGATE_CARD_REGIONS = 10    # a "card" billed in more regions than this is an issuer-group aggregate
 FIT_MIN_SHARE = 0.05           # a product / amount band in < 5% of the card's history is outside its pattern
@@ -80,7 +80,7 @@ def load_prior_r():
 
 
 def corrected(p, r):
-    """Prior correction for the model's negative downsampling (CLAUDE.md). -1 (unscored) -> None."""
+    """Prior correction for the model's negative downsampling (docs/DESIGN.md). -1 (unscored) -> None."""
     if p is None or p < 0:
         return None
     return r * p / (1 - p + r * p) if p < 1 else 1.0

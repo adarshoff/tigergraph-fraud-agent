@@ -15,7 +15,7 @@
 #   $394 ts, $395 channel, $396 risk_score
 # identity.csv: $0 TransactionID, $k id_k (k = 1..38), $39 DeviceType, $40 DeviceInfo
 # Derived files are written by load_data.py prepare (derived/):
-#   txn_card.csv      TransactionID, customer_id, card_id, card_type      (card_id rule, see CLAUDE.md finding 1)
+#   txn_card.csv      TransactionID, customer_id, card_id, card_type      (card_id rule, see docs/DESIGN.md finding 1)
 #   txn_next.csv      from_txn, to_txn, gap_s                              (per card, ordered by ts)
 #   model_scores.csv  TransactionID, model_score                           (Nov-Dec, raw case-memory model)
 
