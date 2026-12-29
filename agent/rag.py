@@ -34,7 +34,7 @@ DIM = 256
 def build_corpus():
     """README policy sections + the five patterns + regulatory references + one chunk per closed case."""
     chunks = []
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "docs" / "TASK.md").read_text(encoding="utf-8")
 
     # policy rules R1-R10 and the numbered policy sections, each its own chunk
     for m in re.finditer(r"\*\*(R\d+)\.\s*([^*]+)\*\*(.*?)(?=\n\*\*R\d+\.|\n###|\n---)", readme, re.S):

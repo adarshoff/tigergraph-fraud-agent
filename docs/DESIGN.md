@@ -1,10 +1,9 @@
 # Sentinel — design notes
 
 How the agent works, what we verified, and the mistakes that cost us time.
-Written as we built it, so it doubles as the engineering record for the submission.
+Written as we built it, so it doubles as the engineering record for the project.
 
-Hackathon: TigerGraph × Hacker House Goa 2026 (partner trial). Goal: get selected.
-Read `README.md` (dataset README) fully before coding: it contains the Fraud Policy (R1–R10, approval routes,
+Read `docs/TASK.md` (the dataset and task specification) fully before coding: it contains the Fraud Policy (R1–R10, approval routes,
 stop rules) and the exact Answer Format. The answer files are scored field by field against a hidden key.
 
 ## Data files (in this folder)
@@ -55,7 +54,7 @@ Model scores of the 20 flagged txns: `flagged_model_scores.csv`. **HHG-006 score
 scores 0.368 (95.4th pct), not near zero.** Both are still low in absolute terms, so the model under-weights
 rings/structuring and the graph must catch them. This complementarity is the architecture's core idea. Other
 notable scores: HHG-008 0.991, HHG-009 0.995, HHG-010 0.018 (bank 0.90), HHG-015 0.008 (bank 0.77), HHG-004 0.027.
-**Never use the public Kaggle/IEEE files or isFraud labels: disqualification.**
+**Never use the public Kaggle/IEEE files or isFraud labels: the task forbids it.**
 
 ### Model score → `fraud_probability`: correct for negative downsampling first
 Raw `model_score` is NOT a probability. Negatives were downsampled: 80,000 of 402,449 no-case Jul–Oct txns
@@ -297,7 +296,7 @@ app.py                         # Streamlit dashboard
   an API restart. FILE_REPORT (L2) stays pending, so the status is correctly partial.
 - **Approvals are the analyst's input, so no test may leave one behind.** `python scripts/reset_approvals.py`
   reports what is set (dry run) and `--apply` clears every InvestigationCase back to pending (`--keep ID` spares
-  one). Run it before a submission or a demo; after the last run the queue reads 20/20 pending.
+  one). Run it before a demo; after the last run the queue reads 20/20 pending.
 - A live run holds the backend's graph lock for its whole duration. Reads now wait LOCK_WAIT_S (0.5 s) and then
   serve the cached approvals, so the queue and the case dropdown stay responsive mid-run instead of freezing.
 - Recorded run committed for the demo: `derived/runs/HHG-014.json` (37 events, 112 s, 6,547 tokens when recorded).
